@@ -1,0 +1,25 @@
+# CakeStencil Web Studio
+
+> Free browser studio (EN/RU) for home bakers and cookie decorators by Colibri Labs. It lays out named cookie batches (1–60 names) with a Widest Name Guard, designs cake and bento tops (10–36 cm) with curved arc lettering, converts logos to outlines offline, builds a Lambeth side-tier paper wrap strip (length π·D), scales recipes for 1–6 pans by batter volume or frosting coating area, prints true 1:1 stencils on A4 / US Letter and creates a serverless client approval link with a SHA-256 revision code. No sign-up, no server, works offline.
+
+## Pages
+
+- [Web studio](https://blackpirat888.github.io/CakeStencil/): four tools in one page — cookie batch, cake top & Lambeth strip, batch calculator, 1:1 print & #proof approval link.
+- [Pan batch guide](https://blackpirat888.github.io/CakeStencil/pan-batch-guide/): reference tables for round pans 16/18/20/22/24/26 cm, square and sheet pans, bento 10 cm; cream cheese and ganache for a leveling coat; FAQ.
+- [Privacy policy & terms](https://blackpirat888.github.io/CakeStencil/legal/): covers the web studio and the mobile app Cake & Cookie Stencil Pro (app.colibrilabs.cakestencil).
+
+## Key formulas
+
+- Volume factor: K_vol = Σ N2·A2·H2 / (N1·A1·H1)
+- Coating factor: K_surf = Σ N2·(A2 + P2·H2) / (N1·(A1 + P1·H1)); round A = π·d²/4, P = π·d
+- Example: 20 cm → 24 cm + 16 cm + 4 × 10 cm at equal height gives K_vol = 3.08
+- Lambeth strip length = π·D; large cake tops (22–36 cm) are tiled on 2–4 sheets with 10 mm overlap and registration crosses
+
+## Facts
+
+- Price: free (Stage 1), no account, no payments
+- Privacy: all processing in the browser; approval content travels in the URL fragment (#), never sent to a server
+- Fonts: 5 authentic local SIL OFL fonts (Caveat, Playfair Display, Nunito, Montserrat, bridged Atelier Stencil), no external font CDN
+- Mobile companion: Cake & Cookie Stencil Pro (Android / iOS) — AR piping projector and light-table mode
+- Related tools: [Pan size calculator](https://blackpirat888.github.io/pan-size/) · [Colibri Labs portal](https://blackpirat888.github.io/)
+- Contact: blackpirat888@gmail.com

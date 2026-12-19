@@ -1,0 +1,998 @@
+/*! CakeStencil Web Studio · UI controller · MIT · Colibri Labs
+ *  Vanilla ES2022, classic script (works from file:// as well as https://). */
+(function () {
+  'use strict';
+
+  const SITE = window.CSSite, I18N = window.CSI18n, GEO = window.CSGeo, NAMES = window.CSNames,
+    MATH = window.CSMath, SHEETS = window.CSSheets, PROOF = window.CSProof, CONTOUR = window.CSContour;
+  const t = (k, v) => I18N.t(k, v);
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const STORE = 'cakestencil.project.v1', THEME = 'cakestencil.theme';
+
+  /* ---------------- storage (wrapped: file:// / private mode may throw) ---------------- */
+  let storageOk = true;
+  function sGet(k) { try { return window.localStorage.getItem(k); } catch (e) { storageOk = false; return null; } }
+  function sSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { storageOk = false; return false; } }
+
+  /* ---------------- presets ---------------- */
+  const PRESETS = {
+    sponge: { mode: 'volume', items: [['Яйца', 'Eggs', 4, 'egg'], ['Сахар', 'Sugar', 120, 'g'], ['Мука пшеничная', 'Plain flour', 120, 'g'], ['Сливочное масло, растопленное', 'Melted butter', 30, 'g']] },
+    creamcheese: { mode: 'surface', items: [['Сливочный сыр', 'Cream cheese', 340, 'g'], ['Сливочное масло', 'Unsalted butter', 100, 'g'], ['Сахарная пудра', 'Powdered sugar', 90, 'g']] },
+    ganache: { mode: 'surface', items: [['Тёмный шоколад', 'Dark chocolate', 300, 'g'], ['Сливки 33%', 'Heavy cream 33%', 150, 'g']] },
+    ginger: { mode: 'volume', items: [['Мука пшеничная', 'Plain flour', 400, 'g'], ['Мёд', 'Honey', 150, 'g'], ['Сливочное масло', 'Butter', 100, 'g'], ['Сахар', 'Sugar', 100, 'g'], ['Яйца', 'Eggs', 1, 'egg'], ['Пряные специи', 'Gingerbread spice', 10, 'g'], ['Сода', 'Baking soda', 5, 'g']] }
+  };
+  function presetLines(id, lang) {
+    const p = PRESETS[id];
+    return p ? p.items.map(i => ({ name: lang === 'en' ? i[1] : i[0], amount: i[2], unit: i[3] })) : [];
+  }
+
+  function defaults(lang) {
+    const en = lang === 'en';
+    return {
+      v: 1, tab: 'cookies',
+      cookies: { text: (en ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n'), pair: false, shape: 'circle', sizeMm: 70, unit: 'mm', marginMm: 3, font: 'script', guides: false },
+      cake: {
+        d: 20, font: 'script', center: en ? 'Happy\nBirthday!' : 'С днём\nрождения!', centerSize: 16, centerOff: 0,
+        top: en ? 'Olivia' : 'Анна', topSize: 11, topR: 90, topSp: 0.8, topRot: 0,
+        bot: en ? '02 · 14 · 2027' : '14 · 02 · 2027', botSize: 7, botR: 92, botSp: 1, botRot: 0,
+        slices: 0, sliceRot: 0, rings: 0, markers: 0, markerR: 82,
+        img: null
+      },
+      lambeth: { d: 20, h: 10, sync: true, waves: 12, drop: 18, top: 12, pricks: 5, glue: 15, layers: false },
+      batch: {
+        mode: 'volume', unit: 'cm', preset: 'sponge', egg: 50,
+        source: { shape: 'round', a: 20, b: 20, h: 6, n: 1 },
+        targets: [{ shape: 'round', a: 24, b: 24, h: 6, n: 1 }],
+        ings: presetLines('sponge', lang)
+      },
+      print: { paper: 'a4', calib: true, cookies: true, cake: false, lambeth: false, mini: false, mirror: false, numbering: true, order: '', customer: '' },
+      proof: { kind: 'cookies', maker: '' }
+    };
+  }
+
+  function merge(base, over) {
+    if (!over || typeof over !== 'object') return base;
+    Object.keys(base).forEach(k => {
+      if (!(k in over)) return;
+      const b = base[k], o = over[k];
+      if (b && typeof b === 'object' && !Array.isArray(b) && o && typeof o === 'object' && !Array.isArray(o)) base[k] = merge(b, o);
+      else if (o !== undefined) base[k] = o;
+    });
+    return base;
+  }
+
+  /* ---------------- state ---------------- */
+  let lang = I18N.detect();
+  I18N.set(lang, false);
+  let state = defaults(lang);
+  try {
+    const raw = sGet(STORE);
+    if (raw) state = merge(defaults(lang), JSON.parse(raw));
+  } catch (e) { /* corrupt save → defaults */ }
+
+  let saveTimer = 0, warnedStorage = false;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      let ok = sSet(STORE, JSON.stringify(state));
+      if (!ok && state.cake.img) {
+        const copy = JSON.parse(JSON.stringify(state)); copy.cake.img.src = null;
+        ok = sSet(STORE, JSON.stringify(copy));
+      }
+      if (!ok && !warnedStorage) { warnedStorage = true; toast(t('t.noStorage'), 'gold', 5000); }
+    }, 350);
+  }
+
+  /* ---------------- toast & modal (no alert/confirm) ---------------- */
+  function toast(msg, kind, ms) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+    $('#toasts').appendChild(el);
+    setTimeout(() => el.remove(), ms || 3200);
+  }
+  function modal(opts) {
+    return new Promise(resolve => {
+      const m = $('#modal'), ok = $('#modal-ok'), cancel = $('#modal-cancel'), prev = document.activeElement;
+      $('#modal-title').textContent = opts.title; $('#modal-text').textContent = opts.text;
+      ok.textContent = opts.ok || t('m.ok'); cancel.textContent = opts.cancel || t('m.cancel');
+      cancel.hidden = opts.cancel === false;
+      m.hidden = false; ok.focus();
+      const done = v => { m.hidden = true; ok.onclick = cancel.onclick = null; document.removeEventListener('keydown', onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
+      const onKey = e => { if (e.key === 'Escape') done(false); };
+      document.addEventListener('keydown', onKey);
+      ok.onclick = () => done(true); cancel.onclick = () => done(false);
+      m.onclick = e => { if (e.target === m) done(false); };
+    });
+  }
+
+  /* ---------------- number formatting ---------------- */
+  function nf(v, d) {
+    try { return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0 }).format(v); }
+    catch (e) { return String(Math.round(v * Math.pow(10, d || 1)) / Math.pow(10, d || 1)); }
+  }
+  const mmLabel = () => (lang === 'en' ? 'mm' : 'мм');
+  const cmLabel = () => (lang === 'en' ? 'cm' : 'см');
+
+  /* ---------------- text measuring (canvas, real local fonts) ---------------- */
+  const ctx = $('#measure-canvas').getContext('2d');
+  const mcache = new Map();
+  function measurer(fontId) {
+    const font = SITE.canvasFont(fontId, 100);
+    return function (text) {
+      const key = font + '|' + text;
+      if (mcache.has(key)) return mcache.get(key);
+      ctx.font = font;
+      const w = ctx.measureText(text).width / 100;
+      mcache.set(key, w);
+      return w;
+    };
+  }
+
+  /* ---------------- theme & language ---------------- */
+  function applyTheme(th) {
+    document.documentElement.setAttribute('data-theme', th);
+    const btn = $('#theme-toggle');
+    if (btn) btn.setAttribute('aria-label', th === 'dark' ? t('ui.themeLight') : t('ui.themeDark'));
+  }
+  let theme = sGet(THEME) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(theme);
+  $('#theme-toggle').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; sSet(THEME, theme); applyTheme(theme); });
+
+  $$('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
+    const prevLang = lang, nextLang = b.getAttribute('data-lang-btn') === 'ru' ? 'ru' : 'en';
+    if (prevLang !== nextLang) {
+      const prevDef = defaults(prevLang), nextDef = defaults(nextLang);
+      const prevKids = (prevLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
+      const nextKids = (nextLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
+      if (state.cookies.text === prevDef.cookies.text) state.cookies.text = nextDef.cookies.text;
+      else if (state.cookies.text === prevKids) state.cookies.text = nextKids;
+      if (state.cake.center === prevDef.cake.center) state.cake.center = nextDef.cake.center;
+      if (state.cake.top === prevDef.cake.top) state.cake.top = nextDef.cake.top;
+      if (state.cake.bot === prevDef.cake.bot) state.cake.bot = nextDef.cake.bot;
+      if (state.batch.preset && PRESETS[state.batch.preset]) {
+        const prevIngs = JSON.stringify(presetLines(state.batch.preset, prevLang));
+        if (JSON.stringify(state.batch.ings) === prevIngs) state.batch.ings = presetLines(state.batch.preset, nextLang);
+      }
+    }
+    lang = I18N.set(nextLang);
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u.toString()); }
+    } catch (e) { /* file:// on old engines */ }
+    fillFontSelects(); buildShapeButtons(); applyTheme(theme); renderAll();
+  }));
+
+  /* ---------------- tabs ---------------- */
+  const TABS = ['cookies', 'cake', 'batch', 'print'];
+  function showTab(id, focus) {
+    if (!TABS.includes(id)) id = 'cookies';
+    state.tab = id;
+    TABS.forEach(k => {
+      const tab = $('#tab-' + k), panel = $('#panel-' + k), on = k === id;
+      tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    if (focus) $('#tab-' + id).focus();
+    if (id === 'print') { renderPrint(); scheduleProof(); }
+    if (id === 'cake') { renderCake(); renderLambeth(); }
+    if (id === 'batch') renderBatch();
+    save();
+  }
+  TABS.forEach((k, i) => {
+    const tab = $('#tab-' + k);
+    tab.addEventListener('click', () => showTab(k));
+    tab.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true);
+      }
+    });
+  });
+
+  /* ---------------- shared widgets ---------------- */
+  function fillFontSelects() {
+    $$('.font-select').forEach(sel => {
+      const cur = sel.value;
+      sel.innerHTML = SITE.FONTS.map(f => `<option value="${f.id}">${SHEETS.esc(f.label[lang])}</option>`).join('');
+      if (cur) sel.value = cur;
+    });
+    $('#c-font').value = state.cookies.font;
+    $('#k-font').value = state.cake.font;
+  }
+
+  function buildShapeButtons() {
+    const host = $('#c-shape');
+    host.innerHTML = GEO.SHAPE_IDS.map(id => {
+      const d = GEO.shapePath(id, 20, 20, 34);
+      return `<button type="button" role="radio" data-shape="${id}" aria-checked="${state.cookies.shape === id}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}"/></svg><span>${SHEETS.esc(t('shape.' + id))}</span></button>`;
+    }).join('');
+  }
+  $('#c-shape').addEventListener('click', e => {
+    const b = e.target.closest('[data-shape]');
+    if (!b) return;
+    state.cookies.shape = b.getAttribute('data-shape');
+    $$('#c-shape [data-shape]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    renderCookies(); save();
+  });
+
+  /** Bind a range/number/checkbox/text control to a state path; outputs get a formatted value. */
+  function bind(id, obj, key, opts) {
+    const el = $('#' + id);
+    if (!el) return;
+    opts = opts || {};
+    const out = $('#' + id + '-v');
+    const fmt = () => { const o = obj(); if (out && o) out.textContent = opts.fmt ? opts.fmt(o[key]) : nf(o[key], 1); };
+    const o0 = obj();
+    if (o0) { if (el.type === 'checkbox') el.checked = !!o0[key]; else el.value = o0[key]; }
+    fmt();
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      const o = obj();
+      if (!o) return;
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.type === 'range' || el.type === 'number' || opts.num) {
+        v = parseFloat(String(v).replace(',', '.'));
+        if (!isFinite(v)) return;
+      }
+      o[key] = v;
+      fmt();
+      if (opts.after) opts.after();
+      save();
+    });
+    return el;
+  }
+
+  /* ======================================================================
+     MODULE 1 · COOKIES
+     ====================================================================== */
+  let cookieModel = { items: [], guard: null, parsed: null };
+
+  function computeCookies() {
+    const c = state.cookies;
+    const parsed = NAMES.parseGuestList(c.text, { pairMode: c.pair, max: NAMES.MAX_ITEMS });
+    const guard = NAMES.guard(parsed.items, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, measure: measurer(c.font) });
+    cookieModel = { items: parsed.items, guard: guard, parsed: parsed };
+    return cookieModel;
+  }
+
+  function syncSizeInputs() {
+    const c = state.cookies, num = $('#c-size');
+    if (c.unit === 'in') { num.min = 1.57; num.max = 5.51; num.step = 0.05; num.value = (c.sizeMm / 25.4).toFixed(2); }
+    else { num.min = 40; num.max = 140; num.step = 0.5; num.value = String(Math.round(c.sizeMm * 10) / 10); }
+    $('#c-size-range').value = c.sizeMm;
+    $('#c-unit').value = c.unit;
+    $('#c-unit').options[0].textContent = mmLabel();
+  }
+
+  function renderCookies() {
+    const c = state.cookies, m = computeCookies(), g = m.guard;
+    $('#c-count').textContent = t('c.count', { n: m.items.length });
+    const tr = $('#c-trunc');
+    tr.hidden = !m.parsed.truncated;
+    if (m.parsed.truncated) tr.textContent = t('c.truncated', { n: m.parsed.truncated });
+    $('#c-margin-val').textContent = nf(c.marginMm, 1) + ' ' + mmLabel();
+
+    const guardEl = $('#c-guard'), issues = $('#c-issues'), prev = $('#c-preview');
+    if (!m.items.length) {
+      guardEl.innerHTML = ''; issues.innerHTML = '';
+      prev.innerHTML = `<p class="empty">${SHEETS.esc(t('c.empty'))}</p>`;
+      return;
+    }
+    const bad = !g.ok, w = g.perItem[g.widestIndex];
+    guardEl.innerHTML =
+      `<div class="guard-big${bad ? ' bad' : ''}">${nf(g.fontMm, 1)}<small>${mmLabel()}</small></div>` +
+      `<div class="guard-meta"><span>${SHEETS.esc(t('c.uniform'))}</span>` +
+      `<span>${SHEETS.esc(t('c.widest'))}: <b>№${g.widestIndex + 1} «${SHEETS.esc(w.widestLine)}»</b> · ${SHEETS.esc(w.limitedBy === 'width' ? t('c.limitW') : t('c.limitH'))}</span>` +
+      (g.lowIndices.length
+        ? `<span class="status-chip bad">${SHEETS.esc(t('c.low', { min: nf(NAMES.MIN_FONT_MM, 1), n: g.lowIndices.length }))}</span>`
+        : `<span class="status-chip ok">✓ ${SHEETS.esc(t('c.ok', { min: nf(NAMES.MIN_FONT_MM, 1) }))}</span>`) + '</div>';
+    issues.innerHTML = g.lowIndices.map(i => {
+      const it = m.items[i];
+      return `<button type="button" class="issue" data-jump="${i}">№${i + 1} ${SHEETS.esc(it.l1 + (it.l2 ? ' / ' + it.l2 : ''))} · ${nf(g.perItem[i].fit, 1)} ${mmLabel()}</button>`;
+    }).join('') + (g.lowIndices.length ? `<p class="hint">${SHEETS.esc(t('c.tipLow'))}</p>` : '');
+
+    // preview grid
+    const os = GEO.outlineSize(c.shape, c.sizeMm), gap = 5, numH = 5.5;
+    const cols = Math.max(1, Math.min(m.items.length, Math.round(Math.sqrt(m.items.length * 1.7)), 8));
+    const rows = Math.ceil(m.items.length / cols);
+    const W = cols * os.w + (cols + 1) * gap, H = rows * (os.h + numH) + (rows + 1) * gap;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GEO.fmt(W)} ${GEO.fmt(H)}" role="img" aria-label="${SHEETS.esc(t('tab.cookies'))}">`;
+    m.items.forEach((it, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const cx = gap + col * (os.w + gap) + os.w / 2, cy = gap + row * (os.h + numH + gap) + numH + os.h / 2;
+      svg += SHEETS.cookie(it, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: g.fontMm, lineHeight: g.lineHeight, cx, cy, number: i + 1, numberSize: 4, flag: g.perItem[i].low, guides: c.guides, idx: i });
+    });
+    prev.innerHTML = svg + '</svg>';
+  }
+
+  function jumpToItem(i) {
+    const item = cookieModel.items[i];
+    if (!item) return;
+    const ta = $('#c-list'), lines = ta.value.split('\n');
+    let start = 0;
+    for (let k = 0; k < item.line && k < lines.length; k++) start += lines[k].length + 1;
+    const end = start + (lines[item.line] || '').length;
+    try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    ta.setSelectionRange(start, end);
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+    ta.scrollTop = Math.max(0, item.line * lh - ta.clientHeight / 2);
+    const node = $(`#c-preview .cs-cookie[data-idx="${i}"]`);
+    if (node) {
+      $$('#c-preview .cs-cookie.pulse').forEach(n => n.classList.remove('pulse', 'is-focus'));
+      node.classList.add('pulse', 'is-focus');
+      node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    }
+  }
+  $('#c-issues').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) jumpToItem(+b.getAttribute('data-jump')); });
+  $('#c-preview').addEventListener('click', e => { const g = e.target.closest('.cs-cookie'); if (g) jumpToItem(+g.getAttribute('data-idx')); });
+
+  function initCookies() {
+    const c = () => state.cookies;
+    const ta = $('#c-list');
+    ta.value = state.cookies.text;
+    ta.addEventListener('input', () => { state.cookies.text = ta.value; renderCookies(); save(); });
+    $('#c-demo-wedding').addEventListener('click', () => { ta.value = state.cookies.text = (lang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n'); renderCookies(); save(); });
+    $('#c-demo-kids').addEventListener('click', () => {
+      ta.value = state.cookies.text = lang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'].join('\n') : NAMES.DEMO.kids.join('\n');
+      renderCookies(); save();
+    });
+    $('#c-clear').addEventListener('click', () => { ta.value = state.cookies.text = ''; renderCookies(); save(); ta.focus(); });
+    bind('c-pair', c, 'pair', { after: renderCookies });
+    bind('c-guides', c, 'guides', { after: renderCookies });
+    bind('c-margin', c, 'marginMm', { after: renderCookies });
+    $('#c-font').addEventListener('change', e => { state.cookies.font = e.target.value; renderCookies(); save(); });
+    $('#c-size-range').addEventListener('input', e => { state.cookies.sizeMm = +e.target.value; syncSizeInputs(); renderCookies(); save(); });
+    $('#c-size').addEventListener('change', e => {
+      let v = parseFloat(String(e.target.value).replace(',', '.'));
+      if (!isFinite(v)) return syncSizeInputs();
+      if (state.cookies.unit === 'in') v *= 25.4;
+      state.cookies.sizeMm = Math.min(140, Math.max(40, v));
+      syncSizeInputs(); renderCookies(); save();
+    });
+    $('#c-unit').addEventListener('change', e => { state.cookies.unit = e.target.value; syncSizeInputs(); save(); });
+    $('#c-to-print').addEventListener('click', () => { state.print.cookies = true; syncPrintInputs(); showTab('print'); window.scrollTo({ top: $('#panel-print').offsetTop - 140, behavior: 'smooth' }); });
+    $('#c-to-proof').addEventListener('click', () => { setProofKind(state.cake && state.proof.kind === 'cake' ? 'both' : 'cookies'); showTab('print'); $('#proof-maker').scrollIntoView({ behavior: 'smooth' }); });
+    syncSizeInputs();
+  }
+
+  /* ======================================================================
+     MODULE 2 · CAKE TOP + IMAGE OUTLINE + LAMBETH
+     ====================================================================== */
+  let processedImg = null; // { href, aspect }
+  let imgTimer = 0;
+
+  function cakeModel() {
+    const k = state.cake;
+    return {
+      diameterMm: k.d * 10, fontId: k.font,
+      center: { text: k.center, size: k.centerSize, offset: k.centerOff },
+      top: { text: k.top, size: k.topSize, radius: k.topR, spacing: k.topSp, rotation: k.topRot },
+      bottom: { text: k.bot, size: k.botSize, radius: k.botR, spacing: k.botSp, rotation: k.botRot },
+      slices: +k.slices, sliceRotation: k.sliceRot, rings: k.rings,
+      markers: { count: k.markers, radius: k.markerR, size: Math.max(2, Math.min(5, k.d * 0.18)) },
+      image: processedImg && k.img ? { href: processedImg.href, aspect: processedImg.aspect, sizeMm: k.d * 10 * k.img.scale / 100, offsetY: k.img.off } : null
+    };
+  }
+
+  function cakeSheetsCount(dMm) {
+    const P = GEO.printable(state.print.paper);
+    if (dMm <= P.w && dMm <= P.h - 6) return 1;
+    return GEO.tileLayout(dMm, dMm, P.w, P.h - 6, GEO.OVERLAP).sheets;
+  }
+
+  function renderCake() {
+    const k = state.cake, D = k.d * 10, pad = 6;
+    $('#k-d').value = k.d; $('#k-d-num').value = k.d;
+    $$('#k-presets [data-d]').forEach(b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-d') === +k.d)));
+    const n = cakeSheetsCount(D), paperLabel = state.print.paper === 'letter' ? 'US Letter' : 'A4';
+    $('#k-sheets').textContent = n === 1 ? t('k.oneSheet') + ' (' + paperLabel + ')' : t('k.sheets', { paper: paperLabel, n: n }) + ' · ' + t('sheet.overlap') + ' 10 ' + mmLabel();
+    const S = D + pad * 2;
+    $('#k-preview').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${S} ${S}" role="img" aria-label="${SHEETS.esc(t('k.title'))}">${SHEETS.cakeTop(cakeModel(), S / 2, S / 2, 'kpv')}</svg>`;
+  }
+
+  function processImage() {
+    const im = state.cake.img;
+    if (!im || !im.src) { processedImg = null; renderCake(); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const nw = img.naturalWidth || 800, nh = img.naturalHeight || 800;
+        const isSvg = /^data:image\/svg/i.test(im.src);
+        // vector files are rasterised large (crisp outline); bitmaps are only ever scaled down
+        const sz = isSvg ? { w: Math.round(nw * 1000 / Math.max(nw, nh)), h: Math.round(nh * 1000 / Math.max(nw, nh)) } : CONTOUR.fit(nw, nh, 1000);
+        const cv = document.createElement('canvas'); cv.width = sz.w; cv.height = sz.h;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, sz.w, sz.h);
+        cx.drawImage(img, 0, 0, sz.w, sz.h);
+        const data = cx.getImageData(0, 0, sz.w, sz.h);
+        const out = CONTOUR.process(data.data, sz.w, sz.h, { mode: im.mode, threshold: im.thr, invert: im.inv, mirror: im.mir });
+        const od = cx.createImageData(sz.w, sz.h); od.data.set(out);
+        cx.clearRect(0, 0, sz.w, sz.h); cx.putImageData(od, 0, 0);
+        processedImg = { href: cv.toDataURL('image/png'), aspect: sz.h / sz.w };
+        renderCake();
+        if (state.tab === 'print') renderPrint();
+      } catch (e) {
+        processedImg = null; toast(t('t.imgFail'), 'bad'); renderCake();
+      }
+    };
+    img.onerror = () => { toast(t('t.imgFail'), 'bad'); };
+    img.src = im.src;
+  }
+  function scheduleImage() { clearTimeout(imgTimer); imgTimer = setTimeout(processImage, 90); }
+
+  function syncImgControls() {
+    const im = state.cake.img;
+    $('#k-img-controls').hidden = !im;
+    if (!im) return;
+    $$('[data-img-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-img-mode') === im.mode)));
+  }
+
+  function initCake() {
+    const k = () => state.cake;
+    const r = () => { renderCake(); };
+    $('#k-d').addEventListener('input', e => { setCakeD(+e.target.value); });
+    $('#k-d-num').addEventListener('change', e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (isFinite(v)) setCakeD(Math.min(36, Math.max(10, v))); else renderCake(); });
+    $('#k-presets').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setCakeD(+b.getAttribute('data-d')); });
+    $('#k-font').addEventListener('change', e => { state.cake.font = e.target.value; renderCake(); save(); });
+    const mm = v => nf(v, 1) + ' ' + mmLabel(), pct = v => Math.round(v) + '%', deg = v => Math.round(v) + '°';
+    const center = $('#k-center'); center.value = state.cake.center;
+    center.addEventListener('input', () => { state.cake.center = center.value; r(); save(); });
+    const top = $('#k-top'); top.value = state.cake.top;
+    top.addEventListener('input', () => { state.cake.top = top.value; r(); save(); });
+    const bot = $('#k-bot'); bot.value = state.cake.bot;
+    bot.addEventListener('input', () => { state.cake.bot = bot.value; r(); save(); });
+    bind('k-center-size', k, 'centerSize', { fmt: mm, after: r });
+    bind('k-center-off', k, 'centerOff', { fmt: mm, after: r });
+    bind('k-top-size', k, 'topSize', { fmt: mm, after: r });
+    bind('k-top-r', k, 'topR', { fmt: pct, after: r });
+    bind('k-top-sp', k, 'topSp', { fmt: mm, after: r });
+    bind('k-top-rot', k, 'topRot', { fmt: deg, after: r });
+    bind('k-bot-size', k, 'botSize', { fmt: mm, after: r });
+    bind('k-bot-r', k, 'botR', { fmt: pct, after: r });
+    bind('k-bot-sp', k, 'botSp', { fmt: mm, after: r });
+    bind('k-bot-rot', k, 'botRot', { fmt: deg, after: r });
+    bind('k-slices', k, 'slices', { num: true, after: r });
+    bind('k-slice-rot', k, 'sliceRot', { fmt: deg, after: r });
+    bind('k-rings', k, 'rings', { fmt: v => String(v), after: r });
+    bind('k-markers', k, 'markers', { fmt: v => String(v), after: r });
+    bind('k-marker-r', k, 'markerR', { fmt: pct, after: r });
+
+    // image
+    $('#k-img-file').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const prev = state.cake.img || {};
+        state.cake.img = { src: fr.result, mode: prev.mode || 'edges', thr: prev.thr || 110, scale: prev.scale || 45, off: prev.off || 0, inv: !!prev.inv, mir: !!prev.mir };
+        initImgBindings(); syncImgControls(); processImage(); save();
+      };
+      fr.onerror = () => toast(t('t.imgFail'), 'bad');
+      fr.readAsDataURL(file);
+      e.target.value = '';
+    });
+    $$('[data-img-mode]').forEach(b => b.addEventListener('click', () => {
+      if (!state.cake.img) return;
+      state.cake.img.mode = b.getAttribute('data-img-mode'); syncImgControls(); scheduleImage(); save();
+    }));
+    $('#k-img-clear').addEventListener('click', () => { state.cake.img = null; processedImg = null; syncImgControls(); renderCake(); save(); });
+    initImgBindings(); syncImgControls();
+    $('#k-to-print').addEventListener('click', () => { state.print.cake = true; syncPrintInputs(); showTab('print'); });
+    $('#k-to-proof').addEventListener('click', () => { setProofKind(cookieModel.items.length ? 'both' : 'cake'); showTab('print'); $('#proof-maker').scrollIntoView({ behavior: 'smooth' }); });
+  }
+  let imgBound = false;
+  function initImgBindings() {
+    if (!state.cake.img) return;
+    const im = () => state.cake.img;
+    if (imgBound) {
+      ['thr', 'scale', 'off'].forEach(key => {
+        const id = { thr: 'k-img-thr', scale: 'k-img-scale', off: 'k-img-off' }[key];
+        $('#' + id).value = state.cake.img[key];
+        $('#' + id).dispatchEvent(new Event('sync'));
+      });
+      $('#k-img-inv').checked = state.cake.img.inv; $('#k-img-mir').checked = state.cake.img.mir;
+      refreshImgOutputs();
+      return;
+    }
+    imgBound = true;
+    bind('k-img-thr', im, 'thr', { fmt: v => String(Math.round(v)), after: scheduleImage });
+    bind('k-img-scale', im, 'scale', { fmt: v => Math.round(v) + '%', after: renderCake });
+    bind('k-img-off', im, 'off', { fmt: v => nf(v, 0) + ' ' + mmLabel(), after: renderCake });
+    bind('k-img-inv', im, 'inv', { after: scheduleImage });
+    bind('k-img-mir', im, 'mir', { after: scheduleImage });
+  }
+  function refreshImgOutputs() {
+    const im = state.cake.img; if (!im) return;
+    $('#k-img-thr-v').textContent = String(Math.round(im.thr));
+    $('#k-img-scale-v').textContent = Math.round(im.scale) + '%';
+    $('#k-img-off-v').textContent = nf(im.off, 0) + ' ' + mmLabel();
+  }
+
+  function setCakeD(d) {
+    state.cake.d = Math.round(d * 2) / 2;
+    if (state.lambeth.sync) { state.lambeth.d = state.cake.d; $('#l-d').value = state.lambeth.d; renderLambeth(); }
+    renderCake(); save();
+  }
+
+  function lambethOpts() {
+    const l = state.lambeth;
+    return { diameterMm: (l.sync ? state.cake.d : l.d) * 10, heightMm: l.h * 10, waves: l.waves, dropMm: l.drop, topOffsetMm: l.top, pricksPerSwag: l.pricks, glueMm: l.glue, layers: l.layers ? 2 : 1 };
+  }
+
+  function renderLambeth() {
+    const l = state.lambeth, o = lambethOpts(), s = GEO.lambethStrip(o);
+    $('#l-d').disabled = !!l.sync;
+    if (l.sync) $('#l-d').value = state.cake.d;
+    const P = GEO.printable(state.print.paper), pcs = GEO.stripPieces(s.totalLength, P.h - 8, GEO.OVERLAP);
+    const paperLabel = state.print.paper === 'letter' ? 'US Letter' : 'A4';
+    $('#l-info').innerHTML =
+      `<div><dt>${SHEETS.esc(t('l.length'))}</dt><dd>${nf(s.length, 1)} ${mmLabel()}</dd></div>` +
+      `<div><dt>${SHEETS.esc(t('l.swag'))}</dt><dd>${nf(s.swagWidth, 1)} ${mmLabel()}</dd></div>` +
+      `<div><dt>${SHEETS.esc(t('l.pieces', { paper: paperLabel }))}</dt><dd>${pcs.count}</dd></div>`;
+    $('#l-warn').hidden = s.fits;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -6 ${GEO.fmt(s.totalLength + 4)} ${GEO.fmt(s.heightMm + 8)}" role="img" aria-label="Lambeth">`;
+    svg += SHEETS.lambethPiece(s, 0, s.totalLength, 'lpv', { glue: t('sheet.glue') });
+    pcs.pieces.forEach((p, i) => {
+      if (i > 0) svg += `<rect x="${GEO.fmt(p.start)}" y="0" width="${GEO.OVERLAP}" height="${GEO.fmt(s.heightMm)}" fill="#0D7A58" fill-opacity="0.12"/>`;
+      svg += `<text x="${GEO.fmt(p.start + 2)}" y="-1.5" font-size="3.4" font-family="'CS Montserrat', sans-serif" font-weight="700" fill="#0D7A58">#${i + 1}</text>`;
+    });
+    $('#l-preview').innerHTML = svg + '</svg>';
+  }
+
+  function initLambeth() {
+    const l = () => state.lambeth, r = () => { renderLambeth(); if (state.tab === 'print') renderPrint(); };
+    const mm = v => nf(v, 0) + ' ' + mmLabel();
+    bind('l-d', l, 'd', { after: r });
+    bind('l-h', l, 'h', { after: r });
+    bind('l-sync', l, 'sync', { after: r });
+    bind('l-waves', l, 'waves', { fmt: v => String(v), after: r });
+    bind('l-drop', l, 'drop', { fmt: mm, after: r });
+    bind('l-top', l, 'top', { fmt: mm, after: r });
+    bind('l-pricks', l, 'pricks', { fmt: v => String(v), after: r });
+    bind('l-glue', l, 'glue', { fmt: mm, after: r });
+    bind('l-layers', l, 'layers', { after: r });
+  }
+
+  /* ======================================================================
+     MODULE 3 · BATCH CALCULATOR
+     ====================================================================== */
+  function panRowHtml(p, idx, kind) {
+    const opt = (v, k) => `<option value="${v}"${p.shape === v ? ' selected' : ''}>${SHEETS.esc(t(k))}</option>`;
+    const num = (f, v, dis) => `<td><input type="number" inputmode="decimal" step="0.1" min="0" data-kind="${kind}" data-row="${idx}" data-f="${f}" value="${v}"${dis ? ' disabled' : ''} aria-label="${f}"></td>`;
+    return `<tr><td><select data-kind="${kind}" data-row="${idx}" data-f="shape" aria-label="${SHEETS.esc(t('b.shape'))}">${opt('round', 'b.round')}${opt('square', 'b.square')}${opt('rect', 'b.rect')}</select></td>` +
+      num('a', p.a) + num('b', p.shape === 'rect' ? p.b : '', p.shape !== 'rect') + num('h', p.h) +
+      `<td><input type="number" inputmode="numeric" step="1" min="1" max="99" data-kind="${kind}" data-row="${idx}" data-f="n" value="${p.n}" aria-label="N"></td>` +
+      `<td>${kind === 't' ? `<button type="button" class="row-del" data-del-target="${idx}" aria-label="${SHEETS.esc(t('b.remove'))}">×</button>` : ''}</td></tr>`;
+  }
+
+  function panLabel(p) {
+    const u = state.batch.unit === 'in' ? 'in' : cmLabel();
+    const dims = p.shape === 'round' ? 'Ø ' + nf(p.a, 2) : p.shape === 'square' ? '□ ' + nf(p.a, 2) : nf(p.a, 2) + '×' + nf(p.b, 2);
+    return dims + ' ' + u + ' · H ' + nf(p.h, 2);
+  }
+  function panUnit(p) { return Object.assign({}, p, { unit: state.batch.unit }); }
+
+  function renderBatchTables() {
+    const b = state.batch;
+    $('#b-source').innerHTML = panRowHtml(b.source, 0, 's');
+    $('#b-targets').innerHTML = b.targets.map((p, i) => panRowHtml(p, i, 't')).join('');
+    $$('[data-bmode]').forEach(x => x.setAttribute('aria-pressed', String(x.getAttribute('data-bmode') === b.mode)));
+    $$('[data-bunit]').forEach(x => x.setAttribute('aria-pressed', String(x.getAttribute('data-bunit') === b.unit)));
+    $('#b-add').disabled = b.targets.length >= 6;
+    $('#b-preset').value = b.preset;
+    $('#b-egg').value = b.egg;
+    $('#b-ings').innerHTML = b.ings.map((l, i) =>
+      `<tr><td><input type="text" data-ing="${i}" data-f="name" value="${SHEETS.esc(l.name)}" aria-label="${SHEETS.esc(t('b.ing'))}"></td>` +
+      `<td><input type="number" inputmode="decimal" step="0.1" min="0" data-ing="${i}" data-f="amount" value="${l.amount}" aria-label="${SHEETS.esc(t('b.amount'))}"></td>` +
+      `<td><select data-ing="${i}" data-f="unit" aria-label="${SHEETS.esc(t('b.unit'))}">` +
+      ['g', 'oz', 'egg'].map(u => `<option value="${u}"${l.unit === u ? ' selected' : ''}>${SHEETS.esc(t(u === 'g' ? 'b.unitG' : u === 'oz' ? 'b.unitOz' : 'b.unitEgg'))}</option>`).join('') +
+      `</select></td><td><button type="button" class="row-del" data-del-ing="${i}" aria-label="${SHEETS.esc(t('b.remove'))}">×</button></td></tr>`).join('');
+  }
+
+  function renderBatchResults() {
+    const b = state.batch, surf = b.mode === 'surface';
+    const src = panUnit(b.source), tg = b.targets.map(panUnit);
+    const F = MATH.batchFactor(src, tg, b.mode);
+    const metricUnit = surf ? 'cm²' : 'cm³';
+    $('#b-k').textContent = '×' + nf(F.k, 3);
+    $('#b-formula').innerHTML = surf
+      ? `K<sub>surf</sub> = Σ N<sub>2</sub>·(A<sub>2</sub> + P<sub>2</sub>·H<sub>2</sub>) / N<sub>1</sub>·(A<sub>1</sub> + P<sub>1</sub>·H<sub>1</sub>) = ${nf(F.sum, 1)} / ${nf(F.base, 1)} ${metricUnit} = <b>${nf(F.k, 3)}</b>`
+      : `K<sub>vol</sub> = Σ N<sub>2</sub>·A<sub>2</sub>·H<sub>2</sub> / N<sub>1</sub>·A<sub>1</sub>·H<sub>1</sub> = ${nf(F.sum, 1)} / ${nf(F.base, 1)} ${metricUnit} = <b>${nf(F.k, 3)}</b>`;
+    const metricName = surf ? t('b.metricSurf') : t('b.metricVol');
+    $('#b-rows').innerHTML = `<thead><tr><th>${SHEETS.esc(t('b.shape'))}</th><th class="num">${SHEETS.esc(metricName)}, ${metricUnit}</th><th class="num">N</th><th class="num">${SHEETS.esc(t('b.share'))}</th></tr></thead><tbody>` +
+      `<tr><td>${SHEETS.esc(panLabel(b.source))} <span class="hint">(${SHEETS.esc(t('b.source').split(' (')[0])})</span></td><td class="num">${nf(MATH[surf ? 'surface' : 'volume'](src), 1)}</td><td class="num">${b.source.n}</td><td class="num">—</td></tr>` +
+      F.rows.map((r, i) => `<tr><td>${SHEETS.esc(panLabel(b.targets[i]))}</td><td class="num">${nf(r.each, 1)}</td><td class="num">${r.n}</td><td class="num">${nf(r.share * 100, 1)}%</td></tr>`).join('') +
+      `<tr class="total"><td>K</td><td class="num">${nf(F.sum, 1)}</td><td></td><td class="num"><b>×${nf(F.k, 3)}</b></td></tr></tbody>`;
+
+    const R = MATH.scaleRecipe(b.ings, F.k, b.egg);
+    const unitName = u => t(u === 'g' ? 'b.unitG' : u === 'oz' ? 'b.unitOz' : 'b.unitEgg');
+    $('#b-out').innerHTML = `<thead><tr><th>${SHEETS.esc(t('b.ing'))}</th><th class="num">1×</th><th class="num">×${nf(F.k, 2)}</th><th class="num">${SHEETS.esc(t('b.unitG'))}</th></tr></thead><tbody>` +
+      R.lines.map((l, i) => {
+        const orig = b.ings[i];
+        let scaled = nf(l.scaledAmount, l.unit === 'g' ? 0 : 2) + ' ' + unitName(l.unit);
+        if (l.unit === 'egg') scaled = nf(l.scaledAmount, 2) + ' ' + unitName('egg') + ' <span class="hint">(' + SHEETS.esc(t('b.eggsWhole', { n: l.eggsWhole, g: nf(l.eggsExtraGrams, 0) })) + ')</span>';
+        return `<tr><td>${SHEETS.esc(l.name || '—')}</td><td class="num">${nf(+orig.amount || 0, 2)} ${SHEETS.esc(unitName(l.unit))}</td><td class="num">${scaled}</td><td class="num">${nf(l.scaledGrams, 0)}</td></tr>`;
+      }).join('') +
+      `<tr class="total"><td>${SHEETS.esc(t('b.total'))}</td><td class="num">${nf(R.baseGrams, 0)} ${SHEETS.esc(t('b.unitG'))}</td><td></td><td class="num"><b>${nf(R.totalGrams, 0)}</b></td></tr></tbody>`;
+
+    const split = MATH.splitGrams(R.totalGrams, F);
+    const perPanRounded = MATH.roundKeepTotal(split.map(s => s.rowTotal), R.totalGrams);
+    $('#b-per-pan').innerHTML = `<thead><tr><th>${SHEETS.esc(t('b.shape'))}</th><th class="num">N</th><th class="num">${SHEETS.esc(t('b.each'))}, ${SHEETS.esc(t('b.unitG'))}</th><th class="num">${SHEETS.esc(t('b.rowTotal'))}, ${SHEETS.esc(t('b.unitG'))}</th></tr></thead><tbody>` +
+      split.map((s, i) => `<tr><td>${SHEETS.esc(panLabel(b.targets[i]))}</td><td class="num">${s.n}</td><td class="num"><b>${nf(s.perPan, 0)}</b></td><td class="num">${nf(perPanRounded[i], 0)}</td></tr>`).join('') +
+      `<tr class="total"><td>${SHEETS.esc(t('b.total'))}</td><td></td><td></td><td class="num">${nf(R.totalGrams, 0)}</td></tr></tbody>`;
+  }
+
+  function renderBatch() { renderBatchTables(); renderBatchResults(); }
+
+  function initBatch() {
+    const host = $('#panel-batch');
+    host.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.kind) {
+        const p = el.dataset.kind === 's' ? state.batch.source : state.batch.targets[+el.dataset.row];
+        if (!p) return;
+        const f = el.dataset.f;
+        if (f === 'shape') return;
+        const v = parseFloat(String(el.value).replace(',', '.'));
+        if (!isFinite(v)) return;
+        p[f] = f === 'n' ? Math.max(0, Math.round(v)) : Math.max(0, v);
+        if (f === 'a' && p.shape !== 'rect') p.b = p[f];
+        renderBatchResults(); save();
+      } else if (el.dataset.ing != null) {
+        const l = state.batch.ings[+el.dataset.ing];
+        if (!l) return;
+        if (el.dataset.f === 'name') l.name = el.value;
+        else if (el.dataset.f === 'amount') { const v = parseFloat(String(el.value).replace(',', '.')); if (!isFinite(v)) return; l.amount = v; }
+        state.batch.preset = 'custom'; $('#b-preset').value = 'custom';
+        renderBatchResults(); save();
+      }
+    });
+    host.addEventListener('change', e => {
+      const el = e.target;
+      if (el.dataset.kind && el.dataset.f === 'shape') {
+        const p = el.dataset.kind === 's' ? state.batch.source : state.batch.targets[+el.dataset.row];
+        p.shape = el.value;
+        if (p.shape === 'rect' && (!p.b || p.b === p.a)) p.b = Math.round(p.a * 0.75 * 10) / 10;
+        if (p.shape !== 'rect') p.b = p.a;
+        renderBatch(); save();
+      } else if (el.dataset.ing != null && el.dataset.f === 'unit') {
+        state.batch.ings[+el.dataset.ing].unit = el.value;
+        state.batch.preset = 'custom'; $('#b-preset').value = 'custom';
+        renderBatchResults(); save();
+      }
+    });
+    host.addEventListener('click', e => {
+      const dt = e.target.closest('[data-del-target]'), di = e.target.closest('[data-del-ing]');
+      if (dt) {
+        if (state.batch.targets.length > 1) state.batch.targets.splice(+dt.dataset.delTarget, 1);
+        renderBatch(); save();
+      } else if (di) {
+        state.batch.ings.splice(+di.dataset.delIng, 1); state.batch.preset = 'custom';
+        renderBatch(); save();
+      }
+    });
+    $$('[data-bmode]').forEach(b => b.addEventListener('click', () => { state.batch.mode = b.dataset.bmode; renderBatch(); save(); }));
+    $$('[data-bunit]').forEach(b => b.addEventListener('click', () => {
+      const u = b.dataset.bunit, bt = state.batch;
+      if (u === bt.unit) return;
+      const k = u === 'in' ? 1 / 2.54 : 2.54, conv = p => { ['a', 'b', 'h'].forEach(f => { p[f] = Math.round(p[f] * k * 100) / 100; }); };
+      conv(bt.source); bt.targets.forEach(conv); bt.unit = u;
+      renderBatch(); save();
+    }));
+    $('#b-add').addEventListener('click', () => {
+      if (state.batch.targets.length >= 6) { toast(t('b.maxRows'), 'gold'); return; }
+      const last = state.batch.targets[state.batch.targets.length - 1] || state.batch.source;
+      state.batch.targets.push(Object.assign({}, last));
+      renderBatch(); save();
+    });
+    $('#b-demo').addEventListener('click', () => {
+      const bt = state.batch, inch = bt.unit === 'in', cv = v => inch ? Math.round(v / 2.54 * 100) / 100 : v;
+      bt.source = { shape: 'round', a: cv(20), b: cv(20), h: cv(6), n: 1 };
+      bt.targets = [
+        { shape: 'round', a: cv(24), b: cv(24), h: cv(6), n: 1 },
+        { shape: 'round', a: cv(16), b: cv(16), h: cv(6), n: 1 },
+        { shape: 'round', a: cv(10), b: cv(10), h: cv(6), n: 4 }
+      ];
+      renderBatch(); save();
+    });
+    $('#b-preset').addEventListener('change', e => {
+      const id = e.target.value;
+      state.batch.preset = id;
+      if (PRESETS[id]) { state.batch.ings = presetLines(id, lang); state.batch.mode = PRESETS[id].mode; }
+      renderBatch(); save();
+    });
+    $('#b-egg').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { state.batch.egg = v; renderBatchResults(); save(); } });
+    $('#b-add-ing').addEventListener('click', () => { state.batch.ings.push({ name: '', amount: 0, unit: 'g' }); state.batch.preset = 'custom'; renderBatch(); save(); const inputs = $$('#b-ings input[data-f="name"]'); if (inputs.length) inputs[inputs.length - 1].focus(); });
+  }
+
+  /* ======================================================================
+     MODULE 4 · PRINT SHEETS + #PROOF LINK
+     ====================================================================== */
+  let lastPages = [];
+
+  function syncPrintInputs() {
+    const p = state.print;
+    ['calib', 'cookies', 'cake', 'lambeth', 'mini', 'mirror', 'numbering'].forEach(k => { $('#p-' + k).checked = !!p[k]; });
+    $('#p-order').value = p.order; $('#p-customer').value = p.customer;
+    $$('[data-paper]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paper === p.paper)));
+  }
+
+  function printDoc(idPrefix) {
+    const p = state.print, c = state.cookies;
+    if (!cookieModel.guard) computeCookies();
+    return {
+      paper: p.paper, mirror: p.mirror, numbering: p.numbering, lang: lang, idPrefix: idPrefix || 'pv',
+      include: { calib: p.calib, cookies: p.cookies, cake: p.cake, lambeth: p.lambeth, mini: p.mini },
+      order: { title: p.order, customer: p.customer, date: new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU'), rev: currentRevSync() },
+      cookies: { items: cookieModel.items, shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: cookieModel.guard ? cookieModel.guard.fontMm : 5, lineHeight: NAMES.LINE_HEIGHT },
+      cake: cakeModel(),
+      lambeth: lambethOpts()
+    };
+  }
+
+  function renderPrint() {
+    const pages = SHEETS.buildSheets(printDoc(), t);
+    lastPages = pages;
+    $('#p-count').textContent = t('p.sheets', { n: pages.length });
+    const host = $('#p-sheets');
+    if (!pages.length) { host.innerHTML = `<p class="empty">${SHEETS.esc(t('p.nothing'))}</p>`; return; }
+    host.innerHTML = pages.map((pg, i) =>
+      `<figure class="sheet-thumb"><div class="paper">${pg.svg}</div><figcaption><span>${i + 1}. ${SHEETS.esc(pg.title)}</span><button type="button" class="btn btn-ghost" data-svg="${i}">${SHEETS.esc(t('p.svg'))}</button></figcaption></figure>`).join('');
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type: type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  function preparePrintRoot() {
+    const pages = SHEETS.buildSheets(printDoc('pr'), t);
+    const root = $('#print-root');
+    const pw = pages.length ? pages[0].pageW : 210, ph = pages.length ? pages[0].pageH : 297;
+    root.innerHTML = pages.map(pg => `<section class="sheet" style="width:${pw}mm;height:${ph}mm">${pg.svg}</section>`).join('');
+    let st = $('#page-size');
+    if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
+    st.textContent = `@page { size: ${pw}mm ${ph}mm; margin: 0; }`;
+  }
+
+  function initPrint() {
+    syncPrintInputs();
+    const p = () => state.print, r = () => { renderPrint(); renderCake(); renderLambeth(); };
+    ['calib', 'cookies', 'cake', 'lambeth', 'mini', 'mirror', 'numbering'].forEach(k => bind('p-' + k, p, k, { after: renderPrint }));
+    bind('p-order', p, 'order', { after: () => { renderPrint(); scheduleProof(); } });
+    bind('p-customer', p, 'customer', { after: renderPrint });
+    $$('[data-paper]').forEach(b => b.addEventListener('click', () => { state.print.paper = b.dataset.paper; syncPrintInputs(); r(); save(); }));
+    $('#p-sheets').addEventListener('click', e => {
+      const b = e.target.closest('[data-svg]');
+      if (!b) return;
+      const pg = lastPages[+b.dataset.svg];
+      download('cakestencil-sheet-' + (+b.dataset.svg + 1) + '.svg', '<?xml version="1.0" encoding="UTF-8"?>\n' + pg.svg, 'image/svg+xml');
+    });
+    $('#p-print').addEventListener('click', () => {
+      renderPrint();
+      if (!lastPages.length) { toast(t('p.nothing'), 'gold'); return; }
+      preparePrintRoot();
+      setTimeout(() => window.print(), 60);
+    });
+    const btnPdfDirect = $('#p-pdf-direct');
+    if (btnPdfDirect && window.CSPdfDirect) {
+      btnPdfDirect.addEventListener('click', () => {
+        renderPrint();
+        if (!lastPages.length) { toast(t('p.nothing'), 'gold'); return; }
+        if (!cookieModel.guard) computeCookies();
+        const bytes = window.CSPdfDirect.generatePdfBytes({
+          paper: state.print.paper,
+          includeCalib: state.print.calib,
+          includeCookies: state.print.cookies,
+          includeCake: state.print.cake,
+          includeLambeth: state.print.lambeth,
+          numbering: state.print.numbering,
+          order: state.print.order,
+          customer: state.print.customer,
+          cookies: { sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, items: cookieModel.items },
+          cake: state.cake,
+          lambeth: state.lambeth
+        });
+        download('CakeStencil-1to1-' + state.print.paper.toUpperCase() + '.pdf', bytes, 'application/pdf');
+      });
+    }
+    window.addEventListener('beforeprint', () => { if (!$('#print-root').children.length) preparePrintRoot(); });
+    window.addEventListener('afterprint', () => { $('#print-root').innerHTML = ''; });
+  }
+
+  /* ---------- proof ---------- */
+  let proofState = { url: '', rev: '', fragment: '' }, proofTimer = 0, proofSeq = 0;
+
+  function proofPayload() {
+    if (!cookieModel.guard) computeCookies();
+    const kind = state.proof.kind, c = state.cookies, k = state.cake;
+    const p = { o: state.print.order || '', m: state.proof.maker || '' };
+    if (kind !== 'cake' && cookieModel.items.length) {
+      p.f = c.font; p.s = c.shape; p.z = c.sizeMm; p.fm = cookieModel.guard.fontMm;
+      p.i = cookieModel.items.map(it => it.l2 ? [it.l1, it.l2] : it.l1);
+    }
+    if (kind !== 'cookies' && (k.center || k.top || k.bot)) {
+      p.c = { d: k.d * 10, tx: k.center, ta: k.top, ba: k.bot, f: k.font, sl: +k.slices || 0, g: [k.centerSize, k.centerOff, k.topSize, k.topR, k.topSp, k.topRot, k.botSize, k.botR, k.botSp, k.botRot] };
+    }
+    return PROOF.normalize(p);
+  }
+  function hasProofContent(p) { return !!((p.i && p.i.length) || p.c); }
+  function currentRevSync() {
+    const p = proofPayload();
+    return hasProofContent(p) ? PROOF.revisionCodeSync(p) : '';
+  }
+
+  function setProofKind(kind) {
+    state.proof.kind = kind;
+    $$('[data-qkind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.qkind === kind)));
+    scheduleProof(); save();
+  }
+
+  function scheduleProof() { clearTimeout(proofTimer); proofTimer = setTimeout(updateProof, 220); }
+
+  async function updateProof() {
+    const seq = ++proofSeq, p = proofPayload();
+    const status = $('#q-status');
+    if (!hasProofContent(p)) {
+      proofState = { url: '', rev: '', fragment: '' };
+      $('#q-url').value = ''; $('#q-rev').textContent = '——————'; $('#q-len').textContent = t('q.none');
+      status.hidden = true; $('#q-open').setAttribute('href', './proof/index.html');
+      return;
+    }
+    const [frag, rev] = await Promise.all([PROOF.encode(p), PROOF.revisionCode(p)]);
+    if (seq !== proofSeq) return;
+    const url = PROOF.buildUrl(window.location.href, frag);
+    proofState = { url, rev, fragment: frag };
+    $('#q-url').value = url;
+    $('#q-rev').textContent = rev;
+    $('#q-open').setAttribute('href', url);
+    const n = url.length;
+    const lvl = n <= 2000 ? 'ok' : n <= 6000 ? 'warn' : 'bad';
+    $('#q-len').textContent = t('q.len', { n: nf(n, 0) });
+    status.hidden = false;
+    status.className = 'status-chip ' + lvl;
+    status.textContent = t(lvl === 'ok' ? 'q.lenOk' : lvl === 'warn' ? 'q.lenWarn' : 'q.lenBad');
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* fall back */ }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  async function checkProof() {
+    await updateProof();
+    const status = $('#q-status');
+    if (!proofState.url) { toast(t('q.none'), 'gold'); return; }
+    try {
+      const frag = proofState.url.split('#')[1];
+      const [nativeObj, fallbackObj] = await Promise.all([PROOF.decode(frag), PROOF.decode(frag, { forceFallback: true })]);
+      const [r1, r2] = await Promise.all([PROOF.revisionCode(nativeObj), PROOF.revisionCode(fallbackObj)]);
+      const r3 = PROOF.revisionCodeSync(fallbackObj);
+      if (r1 === proofState.rev && r2 === proofState.rev && r3 === proofState.rev) {
+        status.hidden = false; status.className = 'status-chip ok'; status.textContent = '✓ ' + t('q.checkOk', { rev: r1 });
+        toast(t('q.checkOk', { rev: r1 }));
+      } else throw new Error('rev mismatch');
+    } catch (e) {
+      status.hidden = false; status.className = 'status-chip bad'; status.textContent = t('q.checkFail');
+      toast(t('q.checkFail'), 'bad');
+    }
+  }
+
+  function initProof() {
+    $$('[data-qkind]').forEach(b => b.addEventListener('click', () => setProofKind(b.dataset.qkind)));
+    setProofKind(state.proof.kind);
+    const maker = $('#q-maker'); maker.value = state.proof.maker;
+    maker.addEventListener('input', () => { state.proof.maker = maker.value; scheduleProof(); save(); });
+    $('#q-copy').addEventListener('click', async () => {
+      await updateProof();
+      if (!proofState.url) { toast(t('q.none'), 'gold'); return; }
+      const ok = await copyText(proofState.url);
+      if (ok) toast(t('q.copied'));
+      else { const u = $('#q-url'); u.focus(); u.select(); toast(t('t.copyFail'), 'gold', 5000); }
+    });
+    $('#q-check').addEventListener('click', checkProof);
+    $('#q-url').addEventListener('focus', e => e.target.select());
+  }
+
+  /* ---------------- footer: export / import / reset ---------------- */
+  function initFooter() {
+    $('#f-version').textContent = '· v' + SITE.VERSION;
+    $('#f-export').addEventListener('click', () => download('cakestencil-project.json', JSON.stringify(state, null, 2), 'application/json'));
+    $('#f-import').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const obj = JSON.parse(fr.result);
+          if (!obj || obj.v !== 1) throw new Error('bad');
+          state = merge(defaults(lang), obj);
+          reloadInputs(); toast(t('t.imported')); save();
+        } catch (err) { toast(t('t.importFail'), 'bad'); }
+      };
+      fr.readAsText(file);
+      e.target.value = '';
+    });
+    $('#f-reset').addEventListener('click', async () => {
+      const yes = await modal({ title: t('m.resetTitle'), text: t('m.resetText'), ok: t('m.confirm'), cancel: t('m.cancel') });
+      if (!yes) return;
+      state = defaults(lang); processedImg = null;
+      reloadInputs(); save(); toast(t('t.reset'));
+    });
+  }
+
+  function reloadInputs() {
+    // re-sync every bound input from state
+    $('#c-list').value = state.cookies.text;
+    $('#c-pair').checked = state.cookies.pair; $('#c-guides').checked = state.cookies.guides; $('#c-margin').value = state.cookies.marginMm;
+    syncSizeInputs(); buildShapeButtons(); fillFontSelects();
+    const k = state.cake;
+    $('#k-center').value = k.center; $('#k-top').value = k.top; $('#k-bot').value = k.bot;
+    ['center-size:centerSize', 'center-off:centerOff', 'top-size:topSize', 'top-r:topR', 'top-sp:topSp', 'top-rot:topRot', 'bot-size:botSize', 'bot-r:botR', 'bot-sp:botSp', 'bot-rot:botRot', 'slices:slices', 'slice-rot:sliceRot', 'rings:rings', 'markers:markers', 'marker-r:markerR']
+      .forEach(pair => { const [id, key] = pair.split(':'); $('#k-' + id).value = k[key]; });
+    const l = state.lambeth;
+    ['d', 'h', 'waves', 'drop', 'top', 'pricks', 'glue'].forEach(key => { $('#l-' + key).value = l[key]; });
+    $('#l-sync').checked = l.sync; $('#l-layers').checked = l.layers;
+    syncPrintInputs();
+    $('#q-maker').value = state.proof.maker; setProofKind(state.proof.kind);
+    syncImgControls(); initImgBindings();
+    if (state.cake.img) processImage();
+    refreshOutputs();
+    renderAll();
+    showTab(state.tab);
+  }
+
+  function refreshOutputs() {
+    $$('input[type="range"]').forEach(el => el.dispatchEvent(new Event('input')));
+  }
+
+  /* ---------------- render all ---------------- */
+  function renderAll() {
+    renderCookies(); renderCake(); renderLambeth(); renderBatch();
+    if (state.tab === 'print') renderPrint();
+    scheduleProof();
+    $('#c-unit').options[0].textContent = mmLabel();
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    I18N.apply();
+    fillFontSelects(); buildShapeButtons();
+    initCookies(); initCake(); initLambeth(); initBatch(); initPrint(); initProof(); initFooter();
+    // App Store link appears only when configured in js/core/site.js
+    if (SITE.APP.appStore) {
+      const ios = $('#store-ios'), a = document.createElement('a');
+      a.className = 'store-btn'; a.href = SITE.APP.appStore; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = ios.innerHTML.replace('data-i18n="app.iosSoon"', 'data-i18n="app.ios"');
+      ios.replaceWith(a); I18N.apply(a);
+    }
+    if (state.cake.img && state.cake.img.src) processImage();
+    try {
+      const qt = new URLSearchParams(window.location.search).get('tab');
+      if (qt && TABS.includes(qt)) state.tab = qt;
+    } catch (e) { /* old engines */ }
+    renderAll();
+    showTab(state.tab);
+    // re-measure once local fonts are ready (canvas needs loaded faces)
+    if (document.fonts && document.fonts.load) {
+      Promise.all(SITE.FONTS.map(f => document.fonts.load(SITE.canvasFont(f.id, 40), 'АаZz'))).catch(() => null).then(() => {
+        mcache.clear(); renderCookies(); if (state.tab === 'print') renderPrint(); scheduleProof();
+      });
+    }
+    if (!storageOk) toast(t('t.noStorage'), 'gold', 5000);
+  }
+
+  boot();
+})();

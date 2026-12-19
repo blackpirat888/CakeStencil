@@ -1,0 +1,62 @@
+# CakeStencil Web Studio — Colibri Labs GEO & Search Policy
+User-agent: *
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Yandex
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+User-agent: Applebot
+Allow: /
+Disallow: /CakeStencil/proof/
+Disallow: /CakeStencil/ops/
+
+Sitemap: https://blackpirat888.github.io/CakeStencil/sitemap.xml

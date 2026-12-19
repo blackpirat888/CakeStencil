@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-title-key="page.title.proof" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lettering Approval · CakeStencil</title>
+<meta name="description" content="Client lettering approval page for cookies and cakes: verify every name and copy a verified SHA-256 revision report for your baker.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://blackpirat888.github.io/CakeStencil/proof/">
+<meta name="theme-color" content="#F4F8F6">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "CakeStencil · Lettering approval",
+  "url": "https://blackpirat888.github.io/CakeStencil/proof/",
+  "isPartOf": { "@type": "WebSite", "name": "CakeStencil Web Studio", "url": "https://blackpirat888.github.io/CakeStencil/" }
+}
+</script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="CakeStencil Web Studio">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="14" fill="none" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="3 2.4"/><path d="M14 27c4-9 12-12 20-9-5 1-8 3-10 7 4-2 8-2 11 0-6 0-10 3-12 8-2-3-5-5-9-6z" fill="var(--gold)"/></svg>
+    <span class="brand-text"><b>CakeStencil</b><small>Proof</small></span>
+  </a>
+  <div class="top-actions">
+    <div class="seg seg-sm" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang-btn="ru" aria-pressed="false">RU</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme-toggle" data-i18n-attr="aria-label:ui.theme" aria-label="Theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sun"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<main class="doc" id="proof-root" style="max-width:1100px">
+  <section id="proof-loading"><p class="muted">…</p></section>
+
+  <section id="proof-empty" hidden>
+    <h1 data-i18n="pr.title">Lettering approval</h1>
+    <p data-i18n="pr.empty">This is the approval page. Open it from the link your baker sent you.</p>
+    <p><a class="btn btn-gold" href="../index.html" data-i18n="pr.toStudio">Open CakeStencil web studio</a></p>
+  </section>
+
+  <section id="proof-error" hidden>
+    <h1 data-i18n="pr.error">The link is damaged or incomplete</h1>
+    <p data-i18n="pr.errorHint">Ask your baker to send the full link again: the messenger may have cut off its end.</p>
+    <p class="hint mono" id="proof-error-detail"></p>
+    <p><a class="btn btn-ghost" href="../index.html" data-i18n="pr.toStudio">Open CakeStencil web studio</a></p>
+  </section>
+
+  <section id="proof-main" hidden>
+    <div class="proof-head">
+      <div>
+        <p class="kicker" id="proof-from"></p>
+        <h1 data-i18n="pr.title">Lettering approval</h1>
+        <p class="muted" data-i18n="pr.lead">Check every piece of lettering: names, dates and punctuation. Tick “Checked” or write a correction for that number.</p>
+      </div>
+      <div class="rev-badge" style="flex-direction:column;align-items:flex-end">
+        <span data-i18n="pr.rev">Revision code</span><code id="proof-rev">——————</code>
+      </div>
+    </div>
+    <p class="hint" data-i18n="pr.note">The revision code proves you checked exactly this version of the layout.</p>
+
+    <div id="proof-cake" hidden>
+      <h2 data-i18n="pr.cake">Cake lettering</h2>
+      <div class="split split-even">
+        <div class="paper" id="proof-cake-svg" style="padding:8px"></div>
+        <div class="proof-cards" id="proof-cake-items" style="grid-template-columns:1fr"></div>
+      </div>
+    </div>
+
+    <div id="proof-cookies" hidden>
+      <h2 data-i18n="pr.cookies">Named cookies</h2>
+      <div class="proof-cards" id="proof-cards"></div>
+    </div>
+
+    <div class="proof-bar">
+      <span id="proof-progress-text" class="counter"></span>
+      <div class="progress" aria-hidden="true"><i id="proof-progress"></i></div>
+      <button type="button" class="btn btn-ghost" id="proof-all" data-i18n="pr.allOk">Mark all as checked</button>
+      <button type="button" class="btn btn-gold" id="proof-copy" data-i18n="pr.copy">Copy the report for your baker</button>
+    </div>
+    <label for="proof-report" class="sr">Report</label>
+    <textarea id="proof-report" rows="6" readonly hidden></textarea>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="copy">CakeStencil Web Studio · Colibri Labs · <a href="../legal/index.html" data-i18n="f.legal">Privacy &amp; terms</a></p>
+</footer>
+</div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+<script src="../js/core/site.js"></script>
+<script src="../js/core/i18n.js"></script>
+<script src="../js/core/sha256.js"></script>
+<script src="../js/core/deflate.js"></script>
+<script src="../js/core/proof-codec.js"></script>
+<script src="../js/core/geometry.js"></script>
+<script src="../js/core/sheets.js"></script>
+<script src="./proof.js"></script>
+</body>
+</html>

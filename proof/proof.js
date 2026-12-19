@@ -58,7 +58,7 @@
   function cookieSvg(it, p) {
     var size = p.z || 70, shape = p.s || 'circle', os = GEO.outlineSize(shape, size), pad = 3;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (os.w + pad * 2) + ' ' + (os.h + pad * 2) + '" role="img" aria-label="' + esc(it.text) + '">' +
-      SHEETS.cookie({ l1: it.l1, l2: it.l2 }, { shape: shape, sizeMm: size, marginMm: 0, fontId: p.f, fontMm: p.fm || 6, lineHeight: 1.18, cx: pad + os.w / 2, cy: pad + os.h / 2 }) + '</svg>';
+      SHEETS.cookie({ l1: it.l1, l2: it.l2 }, { shape: shape, sizeMm: size, marginMm: 0, fontId: p.f, fontMm: p.fm || 6, lineHeight: 1.18, stamp: p.st, stampScale: p.ss || 34, cx: pad + os.w / 2, cy: pad + os.h / 2 }) + '</svg>';
   }
 
   function itemCard(it, inner) {
@@ -93,7 +93,8 @@
         diameterMm: D, fontId: p.c.f || 'script', slices: p.c.sl || 0, guides: true,
         center: { text: p.c.tx || '', size: g[0], offset: g[1] },
         top: { text: p.c.ta || '', size: g[2], radius: g[3], spacing: g[4], rotation: g[5] },
-        bottom: { text: p.c.ba || '', size: g[6], radius: g[7], spacing: g[8], rotation: g[9] }
+        bottom: { text: p.c.ba || '', size: g[6], radius: g[7], spacing: g[8], rotation: g[9] },
+        stamp: p.c.st ? { id: p.c.st, sizeMm: +p.c.sz || 34, offsetY: +p.c.so || 0 } : null
       };
       $('#proof-cake-svg').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + S + ' ' + S + '">' + SHEETS.cakeTop(cake, S / 2, S / 2, 'prc') + '</svg>';
       $('#proof-cake-items').innerHTML = cakeItems.map(function (it) { return itemCard(it); }).join('');

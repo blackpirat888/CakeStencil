@@ -557,3 +557,38 @@ test('hybrid · EN-first global priority: <html lang="en">, EN|RU toggle, en_US 
   const faq = JSON.parse(read('pan-batch-guide/index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(n => n['@type'] === 'FAQPage');
   assert.equal(faq.inLanguage, 'en', 'pan-batch-guide JSON-LD FAQPage is in English');
 });
+
+test('hybrid · localized semi-transparent placeholders & 12 vector pastry pictures on cookies, cakes & 1:1 PDF', () => {
+  // 1. All 12 pastry stamps exist & render crisp vector SVG
+  assert.equal(G.STAMP_IDS.length, 12);
+  assert.equal(G.stampSvg('none', 50, 50, 20), '');
+  G.STAMP_IDS.filter(id => id !== 'none').forEach(id => {
+    const svg = G.stampSvg(id, 35, 35, 24, '#16201C', 0.4);
+    assert.ok(svg.includes('data-stamp="' + id + '"'), 'stamp ' + id);
+    assert.ok(svg.includes('<path ') || svg.includes('<circle '), 'vector primitives in ' + id);
+  });
+  // 2. Widest Name Guard reserves vertical height when a cookie picture is active (never colliding with text)
+  const twoLine = [{ l1: 'Olivia', l2: 'Bride' }];
+  const gNoPic = N.guard(twoLine, { shape: 'circle', sizeMm: 60, marginMm: 4, measure: N.approxMeasure });
+  const gWithPic = N.guard(twoLine, { shape: 'circle', sizeMm: 60, marginMm: 4, stampFrac: 0.35, measure: N.approxMeasure });
+  assert.ok(gWithPic.fontMm < gNoPic.fontMm, 'Stamp reserves vertical space so name sits cleanly below picture');
+  // 3. Cookie SVG & Cake Top SVG & Direct PDF include stamps
+  const cSvg = SHEETS.cookie({ l1: 'Olivia', l2: '' }, { shape: 'circle', sizeMm: 70, marginMm: 3, fontId: 'script', fontMm: 6, stamp: 'crown', stampScale: 34, cx: 40, cy: 40 });
+  assert.ok(cSvg.includes('data-stamp="crown"') && cSvg.includes('Olivia'));
+  const picOnlySvg = SHEETS.cookie({ l1: '', l2: '' }, { shape: 'heart', sizeMm: 70, marginMm: 3, fontId: 'script', fontMm: 6, stamp: 'bear', stampScale: 38, cx: 40, cy: 40 });
+  assert.ok(picOnlySvg.includes('data-stamp="bear"') && !picOnlySvg.includes('<text '));
+  const kSvg = SHEETS.cakeTop({ diameterMm: 200, fontId: 'script', ghost: true, center: { text: 'Happy\nBirthday!', size: 16, offset: 0 }, stamp: { id: 'bow', sizeMm: 36, offsetY: -26 } }, 106, 106, 't');
+  assert.ok(kSvg.includes('data-stamp="bow"') && kSvg.includes('fill-opacity="0.28"'));
+  const pdfBytes = PDF_DIRECT.generatePdfBytes({
+    paper: 'a4', includeCalib: false, includeCookies: true, includeCake: true,
+    cookies: { sizeMm: 75, marginMm: 4, stamp: 'crown', stampScale: 34, items: [{ l1: 'Olivia', l2: '' }] },
+    cake: { d: 18, stamp: 'rings', stampSize: 36, stampOff: -24, top: 'Olivia & Liam', center: 'With Love', bot: '2027' }
+  });
+  const pdfStr = Buffer.from(pdfBytes).toString('latin1');
+  assert.ok(pdfStr.includes('/Count 2') && pdfStr.includes('0.10 0.14 0.12 RG'));
+  // 4. HTML inputs carry localized placeholder bindings
+  const idxHtml = read('index.html');
+  ['placeholder:c.listPh', 'placeholder:k.centerPh', 'placeholder:k.topPh', 'placeholder:k.botPh'].forEach(attr => {
+    assert.ok(idxHtml.includes(attr), 'index.html has ' + attr);
+  });
+});

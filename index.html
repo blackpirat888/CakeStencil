@@ -122,7 +122,7 @@
         <h2 data-i18n="c.title">Named cookie &amp; topper batch</h2>
         <div class="field">
           <div class="label-row"><label for="c-list" data-i18n="c.listLabel">Guest list (up to 60)</label><span class="counter" id="c-count">0 of 60</span></div>
-          <textarea id="c-list" rows="9" spellcheck="true" data-i18n-attr="placeholder:c.listPh"></textarea>
+          <textarea id="c-list" rows="9" spellcheck="true" data-i18n-attr="placeholder:c.listPh" placeholder="1. Olivia&#10;2. Liam | Best man&#10;3) Emma&#10;• Alexander"></textarea>
           <p class="hint" data-i18n="c.listHint">Numbers and bullets are removed automatically. “Name | second line” gives a two-line cookie.</p>
           <p class="hint warn-text" id="c-trunc" hidden></p>
           <div class="btn-row">
@@ -136,6 +136,27 @@
           <span class="label" data-i18n="c.shape">Cutter shape</span>
           <div class="shape-grid" id="c-shape" role="radiogroup" data-i18n-attr="aria-label:c.shape"></div>
         </div>
+        <details class="group" open>
+          <summary data-i18n="c.stampTitle">Cookie picture / stamp</summary>
+          <div class="stamp-grid" id="c-stamp" role="radiogroup" data-i18n-attr="aria-label:c.stampTitle"></div>
+          <div class="grid2" id="c-stamp-opts" hidden style="margin-top:8px">
+            <label class="mini"><span data-i18n="c.stampScale">Picture size, %</span><input type="range" id="c-stamp-scale" min="20" max="55" step="1"><output id="c-stamp-scale-v"></output></label>
+            <label class="mini" id="c-qty-wrap" hidden><span data-i18n="c.qtyNoText">Cookie count (picture only)</span><input type="number" id="c-qty" min="1" max="60" step="1"></label>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <label class="btn btn-ghost file-btn"><input type="file" id="c-img-file" accept="image/png,image/jpeg,image/svg+xml,.svg"><span data-i18n="c.uploadImg">Upload custom logo / drawing</span></label>
+            <button type="button" class="btn btn-quiet" id="c-img-clear" hidden data-i18n="c.removeImg">Remove custom picture</button>
+          </div>
+          <div id="c-img-controls" class="img-controls" hidden>
+            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode">
+              <button type="button" data-cimg-mode="edges" aria-pressed="true" data-i18n="k.modeEdges">Outline (Sobel)</button>
+              <button type="button" data-cimg-mode="fill" aria-pressed="false" data-i18n="k.modeFill">Silhouette (threshold)</button>
+            </div>
+            <label class="mini"><span data-i18n="k.threshold">Brightness threshold</span><input type="range" id="c-img-thr" min="5" max="250" step="1"><output id="c-img-thr-v"></output></label>
+            <label class="check"><input type="checkbox" id="c-img-inv"><span data-i18n="k.invert">Invert</span></label>
+            <label class="check"><input type="checkbox" id="c-img-mir"><span data-i18n="k.mirror">Mirror (for edible wafer or chocolate transfer sheets)</span></label>
+          </div>
+        </details>
         <div class="field">
           <div class="label-row"><label for="c-size-range" data-i18n="c.size">Cookie size</label>
             <span class="inline-inputs"><input type="number" id="c-size" min="1" max="140" step="0.5" inputmode="decimal" aria-label="size"><select id="c-unit" aria-label="unit"><option value="mm" data-i18n="u.mm">mm</option><option value="in">in</option></select></span></div>
@@ -184,9 +205,13 @@
           <label for="k-font" data-i18n="c.font">Font</label>
           <select id="k-font" class="font-select"></select>
         </div>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button type="button" class="btn btn-ghost" id="k-demo" data-i18n="k.demo">Load demo text</button>
+          <button type="button" class="btn btn-quiet" id="k-clear-text" data-i18n="k.clearText">Clear text</button>
+        </div>
         <details class="group" open>
           <summary data-i18n="k.center">Centre lettering</summary>
-          <textarea id="k-center" rows="2" data-i18n-attr="placeholder:k.centerPh"></textarea>
+          <textarea id="k-center" rows="2" data-i18n-attr="placeholder:k.centerPh" placeholder="Happy&#10;Birthday!"></textarea>
           <div class="grid2">
             <label class="mini"><span data-i18n="k.size">Size, mm</span><input type="range" id="k-center-size" min="4" max="40" step="0.5"><output id="k-center-size-v"></output></label>
             <label class="mini"><span data-i18n="k.offset">Vertical offset, mm</span><input type="range" id="k-center-off" min="-80" max="80" step="1"><output id="k-center-off-v"></output></label>
@@ -194,7 +219,7 @@
         </details>
         <details class="group" open>
           <summary data-i18n="k.top">Top arc</summary>
-          <input type="text" id="k-top" maxlength="80">
+          <input type="text" id="k-top" maxlength="80" data-i18n-attr="placeholder:k.topPh" placeholder="Olivia">
           <div class="grid2">
             <label class="mini"><span data-i18n="k.size">Size, mm</span><input type="range" id="k-top-size" min="3" max="30" step="0.5"><output id="k-top-size-v"></output></label>
             <label class="mini"><span data-i18n="k.radius">Arc radius, %</span><input type="range" id="k-top-r" min="40" max="98" step="1"><output id="k-top-r-v"></output></label>
@@ -204,7 +229,7 @@
         </details>
         <details class="group">
           <summary data-i18n="k.bottom">Bottom arc</summary>
-          <input type="text" id="k-bot" maxlength="80">
+          <input type="text" id="k-bot" maxlength="80" data-i18n-attr="placeholder:k.botPh" placeholder="02 · 14 · 2027">
           <div class="grid2">
             <label class="mini"><span data-i18n="k.size">Size, mm</span><input type="range" id="k-bot-size" min="3" max="30" step="0.5"><output id="k-bot-size-v"></output></label>
             <label class="mini"><span data-i18n="k.radius">Arc radius, %</span><input type="range" id="k-bot-r" min="40" max="98" step="1"><output id="k-bot-r-v"></output></label>
@@ -221,6 +246,14 @@
             <label class="mini"><span data-i18n="k.rings">Concentric rings</span><input type="range" id="k-rings" min="0" max="4" step="1"><output id="k-rings-v"></output></label>
             <label class="mini"><span data-i18n="k.markers">Candles &amp; berries</span><input type="range" id="k-markers" min="0" max="24" step="1"><output id="k-markers-v"></output></label>
             <label class="mini"><span data-i18n="k.markerR">Marker radius, %</span><input type="range" id="k-marker-r" min="10" max="95" step="1"><output id="k-marker-r-v"></output></label>
+          </div>
+        </details>
+        <details class="group" open>
+          <summary data-i18n="k.stampTitle">Built-in cake picture (1:1)</summary>
+          <div class="stamp-grid" id="k-stamp" role="radiogroup" data-i18n-attr="aria-label:k.stampTitle"></div>
+          <div class="grid2" id="k-stamp-opts" hidden style="margin-top:8px">
+            <label class="mini"><span data-i18n="k.stampSize">Picture size, mm</span><input type="range" id="k-stamp-size" min="10" max="140" step="1"><output id="k-stamp-size-v"></output></label>
+            <label class="mini"><span data-i18n="k.stampOff">Picture vertical offset, mm</span><input type="range" id="k-stamp-off" min="-90" max="90" step="1"><output id="k-stamp-off-v"></output></label>
           </div>
         </details>
         <details class="group">

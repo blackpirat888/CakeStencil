@@ -72,7 +72,11 @@
   function guard(items, o) {
     var minMm = o.minMm == null ? MIN_FONT_MM : o.minMm;
     var lh = o.lineHeight || LINE_HEIGHT;
-    var box = GEO.safeBox(o.shape, o.sizeMm, o.marginMm);
+    var rawBox = GEO.safeBox(o.shape, o.sizeMm, o.marginMm);
+    var reserve = o.stampFrac && o.stampFrac > 0 ? Math.min(0.62, Math.max(0.15, +o.stampFrac)) : 0;
+    var box = reserve > 0
+      ? { w: rawBox.w, h: Math.max(0, rawBox.h * (1 - reserve - 0.06)), dy: rawBox.dy + rawBox.h * (reserve * 0.5 + 0.03), rawH: rawBox.h, rawDy: rawBox.dy }
+      : rawBox;
     var per = items.map(function (it, i) {
       var w1 = o.measure(it.l1), w2 = it.l2 ? o.measure(it.l2) : 0;
       var widest = Math.max(w1, w2), lines = it.l2 ? 2 : 1;

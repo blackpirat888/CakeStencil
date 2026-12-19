@@ -197,8 +197,150 @@
     return 'M' + f(cx - r) + ',' + f(cy) + 'A' + f(r) + ',' + f(r) + ' 0 0 ' + (side === 'bottom' ? 0 : 1) + ' ' + f(cx + r) + ',' + f(cy);
   }
 
+
+  /**
+   * 12 Built-in Vector Pastry Clipart Stamps (coordinate space -12..+12 centred at 0,0).
+   * Each stamp is defined as an array of polylines [[x0,y0], [x1,y1], ...] (closed if first==last)
+   * or circles {c:[cx,cy,r]} so BOTH SVG sheets and direct %PDF-1.4 vector export render identical 1:1 geometry!
+   */
+  function arcPts(cx, cy, rx, ry, a0Deg, a1Deg, steps) {
+    var pts = [], n = steps || 18;
+    for (var i = 0; i <= n; i++) {
+      var a = (a0Deg + (a1Deg - a0Deg) * (i / n)) * Math.PI / 180;
+      pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+    }
+    return pts;
+  }
+
+  var STAMPS = {
+    none: [],
+    heart: (function () {
+      var pts = [];
+      for (var i = 0; i <= 48; i++) {
+        var t = (i / 48) * Math.PI * 2;
+        var x = 16 * Math.pow(Math.sin(t), 3) * 0.62;
+        var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.60 - 0.8;
+        pts.push([x, y]);
+      }
+      return [pts];
+    })(),
+    crown: [
+      [[-9.5, 6.5], [-10.5, -3.5], [-4.8, 1.5], [0, -6.8], [4.8, 1.5], [10.5, -3.5], [9.5, 6.5], [-9.5, 6.5]],
+      [[-9.3, 4.0], [9.3, 4.0]],
+      { c: [-10.5, -4.8, 1.1] }, { c: [0, -8.2, 1.25] }, { c: [10.5, -4.8, 1.1] },
+      { c: [0, 1.5, 1.0] }
+    ],
+    rings: [
+      { c: [-3.6, 1.6, 5.8] }, { c: [-3.6, 1.6, 4.4] },
+      { c: [3.6, 1.6, 5.8] }, { c: [3.6, 1.6, 4.4] },
+      [[1.6, -4.2], [3.6, -7.8], [5.6, -4.2], [3.6, -2.8], [1.6, -4.2]],
+      [[2.2, -5.8], [5.0, -5.8]]
+    ],
+    bow: [
+      { c: [0, -1.2, 2.1] },
+      [[-2.0, -1.8], [-6.8, -6.5], [-10.6, -4.2], [-10.2, 0.8], [-5.8, 2.2], [-2.0, -0.4]],
+      [[2.0, -1.8], [6.8, -6.5], [10.6, -4.2], [10.2, 0.8], [5.8, 2.2], [2.0, -0.4]],
+      [[-4.8, -2.2], [-7.8, -1.6]],
+      [[4.8, -2.2], [7.8, -1.6]],
+      [[-1.2, 0.8], [-4.5, 9.2], [-7.6, 7.6], [-2.2, 0.4]],
+      [[1.2, 0.8], [4.5, 9.2], [7.6, 7.6], [2.2, 0.4]]
+    ],
+    bear: [
+      { c: [0, 1.2, 7.6] },
+      arcPts(-6.2, -4.8, 3.2, 3.2, 130, 355, 14),
+      arcPts(6.2, -4.8, 3.2, 3.2, 185, 410, 14),
+      arcPts(-6.0, -4.6, 1.6, 1.6, 140, 345, 10),
+      arcPts(6.0, -4.6, 1.6, 1.6, 195, 400, 10),
+      arcPts(0, 3.1, 3.4, 2.6, 0, 360, 20),
+      { c: [-2.8, -0.8, 0.75] }, { c: [2.8, -0.8, 0.75] },
+      [[-1.2, 1.8], [1.2, 1.8], [0, 3.0], [-1.2, 1.8]],
+      [[0, 3.0], [0, 4.3]],
+      arcPts(-1.1, 4.1, 1.1, 0.9, 10, 170, 8),
+      arcPts(1.1, 4.1, 1.1, 0.9, 10, 170, 8)
+    ],
+    star: (function () {
+      var pts = [];
+      for (var i = 0; i <= 10; i++) {
+        var r = i % 2 === 0 ? 10.2 : 4.3;
+        var a = (-90 + i * 36) * Math.PI / 180;
+        pts.push([r * Math.cos(a), r * Math.sin(a) + 0.5]);
+      }
+      return [pts];
+    })(),
+    flower: (function () {
+      var out = [{ c: [0, 0, 2.6] }];
+      for (var i = 0; i < 6; i++) {
+        var a = (i * 60) * Math.PI / 180;
+        var px = 5.6 * Math.cos(a), py = 5.6 * Math.sin(a);
+        out.push({ c: [px, py, 3.3] });
+      }
+      return out;
+    })(),
+    butterfly: [
+      [[0, -6.5], [0, 7.5]],
+      arcPts(-1.8, -8.0, 1.8, 1.8, -90, 20, 8),
+      arcPts(1.8, -8.0, 1.8, 1.8, 160, 270, 8),
+      [[0, -3.2], [-6.5, -8.8], [-10.6, -5.2], [-9.2, 0.2], [-1.0, 0.5]],
+      [[0, -3.2], [6.5, -8.8], [10.6, -5.2], [9.2, 0.2], [1.0, 0.5]],
+      [[-0.8, 0.8], [-7.8, 2.6], [-8.2, 7.8], [-3.2, 8.8], [0, 4.5]],
+      [[0.8, 0.8], [7.8, 2.6], [8.2, 7.8], [3.2, 8.8], [0, 4.5]]
+    ],
+    candle: [
+      [[-2.8, -1.5], [2.8, -1.5], [2.8, 9.5], [-2.8, 9.5], [-2.8, -1.5]],
+      [[-5.5, 9.5], [5.5, 9.5]],
+      [[0, -1.5], [0, -3.4]],
+      [[0, -9.8], [2.3, -6.2], [1.8, -4.0], [0, -3.3], [-1.8, -4.0], [-2.3, -6.2], [0, -9.8]],
+      [[-2.8, 1.5], [2.8, -0.5]],
+      [[-2.8, 5.2], [2.8, 3.2]],
+      [[-2.8, 8.8], [2.8, 6.8]]
+    ],
+    cupcake: [
+      [[-6.8, 2.2], [-4.8, 9.6], [4.8, 9.6], [6.8, 2.2], [-6.8, 2.2]],
+      [[-2.4, 2.2], [-1.7, 9.6]], [[0, 2.2], [0, 9.6]], [[2.4, 2.2], [1.7, 9.6]],
+      arcPts(-5.2, 0.8, 2.8, 2.2, 110, 285, 10),
+      arcPts(5.2, 0.8, 2.8, 2.2, -105, 70, 10),
+      [[-5.2, -1.4], [5.2, -1.4]],
+      arcPts(0, -1.4, 5.2, 3.2, 180, 360, 14),
+      arcPts(0, -4.4, 3.4, 2.3, 180, 360, 12),
+      { c: [0, -7.8, 1.5] }
+    ],
+    snowflake: (function () {
+      var out = [];
+      for (var i = 0; i < 6; i++) {
+        var a = (i * 60 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+        var pa = a + Math.PI / 2, cpa = Math.cos(pa), spa = Math.sin(pa);
+        out.push([[0, 0], [9.8 * ca, 9.8 * sa]]);
+        var bx = 6.0 * ca, by = 6.0 * sa, tx = 8.3 * ca, ty = 8.3 * sa;
+        out.push([[tx + 2.3 * cpa, ty + 2.3 * spa], [bx, by], [tx - 2.3 * cpa, ty - 2.3 * spa]]);
+        var b2x = 3.2 * ca, b2y = 3.2 * sa, t2x = 4.7 * ca, t2y = 4.7 * sa;
+        out.push([[t2x + 1.5 * cpa, t2y + 1.5 * spa], [b2x, b2y], [t2x - 1.5 * cpa, t2y - 1.5 * spa]]);
+      }
+      return out;
+    })()
+  };
+  var STAMP_IDS = Object.keys(STAMPS);
+
+  function stampShapes(id) { return STAMPS[id] || []; }
+
+  /** SVG markup for a built-in pastry stamp centred at (cx, cy) with nominal box sizeMm. */
+  function stampSvg(id, cx, cy, sizeMm, stroke, sw) {
+    var list = stampShapes(id);
+    if (!list.length || !(sizeMm > 0)) return '';
+    var sc = sizeMm / 22, col = stroke || '#1E2A25', w = sw || Math.max(0.28, Math.min(0.65, sizeMm * 0.022));
+    var out = '<g class="cs-stamp" data-stamp="' + id + '" fill="none" stroke="' + col + '" stroke-width="' + f(w) + '" stroke-linecap="round" stroke-linejoin="round">';
+    list.forEach(function (el) {
+      if (Array.isArray(el) && el.length > 1) {
+        var d = el.map(function (pt, idx) { return (idx ? 'L' : 'M') + f(cx + pt[0] * sc) + ',' + f(cy + pt[1] * sc); }).join('');
+        out += '<path d="' + d + '"/>';
+      } else if (el && el.c) {
+        out += '<circle cx="' + f(cx + el.c[0] * sc) + '" cy="' + f(cy + el.c[1] * sc) + '" r="' + f(el.c[2] * sc) + '"/>';
+      }
+    });
+    return out + '</g>';
+  }
+
   return {
-    PAPER: PAPER, MARGIN: MARGIN, OVERLAP: OVERLAP, SHAPES: SHAPES, SHAPE_IDS: SHAPE_IDS,
+    PAPER: PAPER, STAMPS: STAMPS, STAMP_IDS: STAMP_IDS, stampShapes: stampShapes, stampSvg: stampSvg, MARGIN: MARGIN, OVERLAP: OVERLAP, SHAPES: SHAPES, SHAPE_IDS: SHAPE_IDS,
     outlineSize: outlineSize, safeBox: safeBox, shapePath: shapePath,
     split1D: split1D, tileLayout: tileLayout, registrationMarks: registrationMarks, printable: printable,
     cookieGrid: cookieGrid, lambethStrip: lambethStrip, stripPieces: stripPieces, arcPath: arcPath, fmt: f

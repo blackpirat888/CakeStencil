@@ -8,6 +8,14 @@
 
   var D = {
     ru: {
+      'k.topPh': 'Анна', 'k.botPh': '14 · 02 · 2027',
+      'k.demo': 'Демо-надпись', 'k.clearText': 'Очистить текст',
+      'c.stampTitle': 'Картинка / штамп на прянике', 'c.stampScale': 'Размер картинки, %', 'c.qtyNoText': 'Количество пряников (без текста)',
+      'c.uploadImg': 'Свой логотип или рисунок', 'c.removeImg': 'Убрать свою картинку',
+      'k.stampTitle': 'Готовая картинка на торт (1:1)', 'k.stampSize': 'Размер картинки, мм', 'k.stampOff': 'Смещение картинки, мм',
+      'stamp.none': 'Без рис.', 'stamp.heart': 'Сердце', 'stamp.crown': 'Корона', 'stamp.rings': 'Кольца',
+      'stamp.bow': 'Бантик', 'stamp.bear': 'Мишка', 'stamp.star': 'Звезда', 'stamp.flower': 'Цветок',
+      'stamp.butterfly': 'Бабочка', 'stamp.candle': 'Свеча', 'stamp.cupcake': 'Капкейк', 'stamp.snowflake': 'Снежинка',
       'page.title.studio': 'CakeStencil Web Studio — трафареты для пряников и тортов 1:1 онлайн',
       'page.title.guide': 'Пересчёт форм для торта: таблицы 16–26 см, квадратные противни, бенто · CakeStencil',
       'page.title.legal': 'Политика конфиденциальности и условия · CakeStencil и Cake & Cookie Stencil Pro',
@@ -108,6 +116,14 @@
       'pr.reportOk': 'Все надписи проверены, опечаток нет.', 'pr.unchecked': 'не проверено', 'pr.note': 'Код ревизии подтверждает, что вы проверили именно эту версию макета.'
     },
     en: {
+      'k.topPh': 'Olivia', 'k.botPh': '02 · 14 · 2027',
+      'k.demo': 'Load demo text', 'k.clearText': 'Clear text',
+      'c.stampTitle': 'Cookie picture / stamp', 'c.stampScale': 'Picture size, %', 'c.qtyNoText': 'Cookie count (picture only)',
+      'c.uploadImg': 'Upload custom logo / drawing', 'c.removeImg': 'Remove custom picture',
+      'k.stampTitle': 'Built-in cake picture (1:1)', 'k.stampSize': 'Picture size, mm', 'k.stampOff': 'Picture vertical offset, mm',
+      'stamp.none': 'None', 'stamp.heart': 'Heart', 'stamp.crown': 'Crown', 'stamp.rings': 'Rings',
+      'stamp.bow': 'Bow', 'stamp.bear': 'Teddy', 'stamp.star': 'Star', 'stamp.flower': 'Flower',
+      'stamp.butterfly': 'Butterfly', 'stamp.candle': 'Candle', 'stamp.cupcake': 'Cupcake', 'stamp.snowflake': 'Snowflake',
       'page.title.studio': 'CakeStencil Web Studio — 1:1 Cookie & Cake Stencils Online',
       'page.title.guide': 'Cake Pan Conversion Tables (16–26 cm, Square & Bento) · CakeStencil',
       'page.title.legal': 'Privacy Policy & Terms · CakeStencil & Cake & Cookie Stencil Pro',

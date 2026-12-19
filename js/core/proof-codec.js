@@ -79,9 +79,10 @@
   /** Clamp & sanitize a payload before it goes into a URL. */
   function normalize(p) {
     var out = { v: 1 };
-    ['o', 'm', 'l', 'f', 's', 'd'].forEach(function (k) { if (p[k] !== undefined && p[k] !== '') out[k] = p[k]; });
+    ['o', 'm', 'l', 'f', 's', 'd', 'st'].forEach(function (k) { if (p[k] !== undefined && p[k] !== '') out[k] = p[k]; });
     if (typeof p.z === 'number') out.z = Math.round(p.z * 10) / 10;
     if (typeof p.fm === 'number') out.fm = Math.round(p.fm * 100) / 100;
+    if (typeof p.ss === 'number') out.ss = Math.round(p.ss);
     if (Array.isArray(p.i) && p.i.length) {
       out.i = p.i.slice(0, MAX_ITEMS).map(function (it) {
         if (Array.isArray(it)) return it[1] ? [String(it[0]), String(it[1])] : String(it[0]);
@@ -90,7 +91,7 @@
     }
     if (p.c && typeof p.c === 'object') {
       var c = {};
-      ['d', 'tx', 'ta', 'ba', 'f', 'sl'].forEach(function (k) { if (p.c[k] !== undefined && p.c[k] !== '') c[k] = p.c[k]; });
+      ['d', 'tx', 'ta', 'ba', 'f', 'sl', 'st', 'sz', 'so'].forEach(function (k) { if (p.c[k] !== undefined && p.c[k] !== '') c[k] = p.c[k]; });
       if (Array.isArray(p.c.g)) c.g = p.c.g.slice(0, 10).map(function (n) { return Math.round((+n || 0) * 10) / 10; });
       out.c = c;
     }

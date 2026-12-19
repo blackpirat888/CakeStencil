@@ -28,19 +28,40 @@
   function cookie(item, o) {
     var size = GEO.outlineSize(o.shape, o.sizeMm), box = GEO.safeBox(o.shape, o.sizeMm, o.marginMm);
     var stroke = o.flag ? RUBY : CUT, lh = o.lineHeight || 1.18, fs = Math.max(0.5, o.fontMm || 5);
-    var tcx = o.cx, tcy = o.cy + box.dy;
+    var baseCx = o.cx, baseCy = o.cy + box.dy;
+    var hasText = !!(item && ((item.l1 && String(item.l1).trim()) || (item.l2 && String(item.l2).trim())));
+    var hasCustomImg = !!(o.image && o.image.href);
+    var hasStamp = !!(o.stamp && o.stamp !== 'none');
+    var hasPic = hasCustomImg || hasStamp;
+    var frac = Math.min(0.62, Math.max(0.18, (+o.stampScale || 34) / 100));
     var s = '<g class="cs-cookie"' + (o.idx != null ? ' data-idx="' + o.idx + '"' : '') + '>';
     s += '<path d="' + GEO.shapePath(o.shape, o.cx, o.cy, o.sizeMm) + '" fill="' + (o.fill || 'none') + '" stroke="' + stroke + '" stroke-width="' + (o.flag ? 0.6 : 0.35) + '"/>';
     if (o.guides) {
-      s += '<rect x="' + f(tcx - box.w / 2) + '" y="' + f(tcy - box.h / 2) + '" width="' + f(box.w) + '" height="' + f(box.h) +
+      s += '<rect x="' + f(baseCx - box.w / 2) + '" y="' + f(baseCy - box.h / 2) + '" width="' + f(box.w) + '" height="' + f(box.h) +
         '" fill="none" stroke="' + (o.flag ? RUBY : EMERALD) + '" stroke-width="0.2" stroke-dasharray="1.2 1"/>';
     }
-    var fa = fontAttrs(o.fontId);
-    var lines = item.l2 ? [item.l1, item.l2] : [item.l1];
-    lines.forEach(function (line, i) {
-      var y = tcy + (i - (lines.length - 1) / 2) * fs * lh;
-      s += '<text x="' + f(tcx) + '" y="' + f(y) + '" ' + fa + ' font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central" fill="' + (o.flag ? RUBY : INK) + '">' + esc(line) + '</text>';
-    });
+    var tcy = baseCy;
+    if (hasPic) {
+      var picH = hasText ? Math.min(box.w * 0.72, box.h * frac) : Math.min(box.w * 0.84, box.h * Math.min(0.88, frac * 1.85));
+      var picY = hasText ? (baseCy - box.h / 2 + picH / 2) : baseCy;
+      if (hasText) tcy = baseCy + (picH + box.h * 0.05) / 2;
+      if (hasCustomImg) {
+        var asp = o.image.aspect || 1;
+        var iw = asp >= 1 ? picH / asp : picH, ih = asp >= 1 ? picH : picH * asp;
+        if (iw > box.w * 0.88) { iw = box.w * 0.88; ih = iw * asp; }
+        s += '<image href="' + esc(o.image.href) + '" xlink:href="' + esc(o.image.href) + '" x="' + f(baseCx - iw / 2) + '" y="' + f(picY - ih / 2) + '" width="' + f(iw) + '" height="' + f(ih) + '" preserveAspectRatio="xMidYMid meet"/>';
+      } else if (hasStamp && GEO.stampSvg) {
+        s += GEO.stampSvg(o.stamp, baseCx, picY, picH, INK, Math.max(0.28, picH * 0.028));
+      }
+    }
+    if (hasText) {
+      var fa = fontAttrs(o.fontId);
+      var lines = item.l2 ? [item.l1, item.l2] : [item.l1];
+      lines.forEach(function (line, i) {
+        var y = tcy + (i - (lines.length - 1) / 2) * fs * lh;
+        s += '<text x="' + f(baseCx) + '" y="' + f(y) + '" ' + fa + ' font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central" fill="' + (o.flag ? RUBY : INK) + '">' + esc(line) + '</text>';
+      });
+    }
     if (o.number != null) {
       var ns = o.numberSize || 2.2;
       s += uiText(o.cx - size.w / 2, o.cy - size.h / 2 - ns * 0.36, ns, '№' + o.number, ' fill-opacity="0.7"');
@@ -85,12 +106,17 @@
           '<path d="M' + f(mx - ms * 0.6) + ',' + f(my) + 'H' + f(mx + ms * 0.6) + 'M' + f(mx) + ',' + f(my - ms * 0.6) + 'V' + f(my + ms * 0.6) + '" stroke="' + CUT + '" stroke-width="0.25"/>';
       }
     }
+    if (c.stamp && c.stamp.id && c.stamp.id !== 'none' && GEO.stampSvg) {
+      var stSz = +c.stamp.sizeMm || 34, stOff = +c.stamp.offsetY || 0;
+      s += GEO.stampSvg(c.stamp.id, cx, cy + stOff, stSz, INK, Math.max(0.35, stSz * 0.022));
+    }
     var img = c.image;
     if (img && img.href) {
       var iw = img.sizeMm || R, ih = img.aspect ? iw * img.aspect : iw;
       s += '<image href="' + esc(img.href) + '" xlink:href="' + esc(img.href) + '" x="' + f(cx - iw / 2) + '" y="' + f(cy - ih / 2 + (+img.offsetY || 0)) + '" width="' + f(iw) + '" height="' + f(ih) + '" preserveAspectRatio="xMidYMid meet"/>';
     }
-    var fa = fontAttrs(c.fontId);
+    var textOp = c.ghost ? ' fill-opacity="0.28"' : '';
+    var fa = fontAttrs(c.fontId) + textOp;
     var ct = c.center || {};
     if (ct.text) {
       var lines = String(ct.text).split('\n').filter(function (l) { return l.trim(); });
@@ -252,7 +278,7 @@
         group.forEach(function (e, k) {
           var c = k % g.cols, r = Math.floor(k / g.cols);
           var cx = ox + c * (cw + g.gap) + cw / 2, cy = oy + r * (chh + g.gap) + ck._numH + os.h / 2;
-          inner += cookie(e.it, { shape: ck.shape, sizeMm: ck.sizeMm, marginMm: ck.marginMm, fontId: ck.fontId, fontMm: ck.fontMm, lineHeight: ck.lineHeight, cx: cx, cy: cy, number: doc.numbering && !doc.mirror ? e.n + 1 : null });
+          inner += cookie(e.it, { shape: ck.shape, sizeMm: ck.sizeMm, marginMm: ck.marginMm, fontId: ck.fontId, fontMm: ck.fontMm, lineHeight: ck.lineHeight, stamp: ck.stamp, stampScale: ck.stampScale, image: ck.image, cx: cx, cy: cy, number: doc.numbering && !doc.mirror ? e.n + 1 : null });
         });
         return pageOpen(P) + mirrorWrap(inner, P.pageW / 2, doc.mirror) + footer(P, idx, total, t) + '</svg>';
       } });
@@ -333,7 +359,7 @@
           var c = i % best.cols, r = Math.floor(i / best.cols);
           var x = m + c * (cw + 3), y = m + head + r * (chh + labelH + 3);
           s += '<g transform="translate(' + f(x) + ',' + f(y) + ') scale(' + f(sc2) + ')">' +
-            cookie(it, { shape: ck.shape, sizeMm: ck.sizeMm, marginMm: ck.marginMm, fontId: ck.fontId, fontMm: ck.fontMm, lineHeight: ck.lineHeight, cx: os.w / 2, cy: os.h / 2 }) + '</g>';
+            cookie(it, { shape: ck.shape, sizeMm: ck.sizeMm, marginMm: ck.marginMm, fontId: ck.fontId, fontMm: ck.fontMm, lineHeight: ck.lineHeight, stamp: ck.stamp, stampScale: ck.stampScale, image: ck.image, cx: os.w / 2, cy: os.h / 2 }) + '</g>';
           s += uiText(x + cw / 2, y + chh + 3.4, 2.4, '№' + (i + 1), ' text-anchor="middle"');
         });
         return s + footer(P, idx, total, t) + '</svg>';

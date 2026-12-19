@@ -8,7 +8,7 @@
   const t = (k, v) => I18N.t(k, v);
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const STORE = 'cakestencil.project.v1', THEME = 'cakestencil.theme';
+  const STORE = 'cakestencil.project.v2', THEME = 'cakestencil.theme';
 
   /* ---------------- storage (wrapped: file:// / private mode may throw) ---------------- */
   let storageOk = true;
@@ -27,16 +27,22 @@
     return p ? p.items.map(i => ({ name: lang === 'en' ? i[1] : i[0], amount: i[2], unit: i[3] })) : [];
   }
 
+  function cakeDemoText(l) {
+    return l === 'en'
+      ? { center: 'Happy\nBirthday!', top: 'Olivia', bot: '02 · 14 · 2027' }
+      : { center: 'С днём\nрождения!', top: 'Анна', bot: '14 · 02 · 2027' };
+  }
+
   function defaults(lang) {
-    const en = lang === 'en';
     return {
       v: 1, tab: 'cookies',
-      cookies: { text: (en ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n'), pair: false, shape: 'circle', sizeMm: 70, unit: 'mm', marginMm: 3, font: 'script', guides: false },
+      cookies: { text: '', pair: false, shape: 'circle', sizeMm: 70, unit: 'mm', marginMm: 3, font: 'script', guides: false, stamp: 'none', stampScale: 34, qty: 6, img: null },
       cake: {
-        d: 20, font: 'script', center: en ? 'Happy\nBirthday!' : 'С днём\nрождения!', centerSize: 16, centerOff: 0,
-        top: en ? 'Olivia' : 'Анна', topSize: 11, topR: 90, topSp: 0.8, topRot: 0,
-        bot: en ? '02 · 14 · 2027' : '14 · 02 · 2027', botSize: 7, botR: 92, botSp: 1, botRot: 0,
+        d: 20, font: 'script', center: '', centerSize: 16, centerOff: 0,
+        top: '', topSize: 11, topR: 90, topSp: 0.8, topRot: 0,
+        bot: '', botSize: 7, botR: 92, botSp: 1, botRot: 0,
         slices: 0, sliceRot: 0, rings: 0, markers: 0, markerR: 82,
+        stamp: 'none', stampSize: 34, stampOff: -26,
         img: null
       },
       lambeth: { d: 20, h: 10, sync: true, waves: 12, drop: 18, top: 12, pricks: 5, glue: 15, layers: false },
@@ -143,14 +149,16 @@
   $$('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
     const prevLang = lang, nextLang = b.getAttribute('data-lang-btn') === 'ru' ? 'ru' : 'en';
     if (prevLang !== nextLang) {
-      const prevDef = defaults(prevLang), nextDef = defaults(nextLang);
+      const prevWed = (prevLang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n');
+      const nextWed = (nextLang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n');
       const prevKids = (prevLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
       const nextKids = (nextLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
-      if (state.cookies.text === prevDef.cookies.text) state.cookies.text = nextDef.cookies.text;
+      if (state.cookies.text === prevWed) state.cookies.text = nextWed;
       else if (state.cookies.text === prevKids) state.cookies.text = nextKids;
-      if (state.cake.center === prevDef.cake.center) state.cake.center = nextDef.cake.center;
-      if (state.cake.top === prevDef.cake.top) state.cake.top = nextDef.cake.top;
-      if (state.cake.bot === prevDef.cake.bot) state.cake.bot = nextDef.cake.bot;
+      const pCk = cakeDemoText(prevLang), nCk = cakeDemoText(nextLang);
+      if (state.cake.center === pCk.center) state.cake.center = nCk.center;
+      if (state.cake.top === pCk.top) state.cake.top = nCk.top;
+      if (state.cake.bot === pCk.bot) state.cake.bot = nCk.bot;
       if (state.batch.preset && PRESETS[state.batch.preset]) {
         const prevIngs = JSON.stringify(presetLines(state.batch.preset, prevLang));
         if (JSON.stringify(state.batch.ings) === prevIngs) state.batch.ings = presetLines(state.batch.preset, nextLang);
@@ -161,7 +169,9 @@
       const u = new URL(window.location.href);
       if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u.toString()); }
     } catch (e) { /* file:// on old engines */ }
-    fillFontSelects(); buildShapeButtons(); applyTheme(theme); renderAll();
+    $('#c-list').value = state.cookies.text;
+    $('#k-center').value = state.cake.center; $('#k-top').value = state.cake.top; $('#k-bot').value = state.cake.bot;
+    fillFontSelects(); buildShapeButtons(); buildStampButtons(); buildStampButtons(); applyTheme(theme); renderAll(); save();
   }));
 
   /* ---------------- tabs ---------------- */
@@ -217,6 +227,22 @@
     renderCookies(); save();
   });
 
+  function stampTileSvg(id) {
+    if (id === 'none') {
+      return '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9"/><line x1="8" y1="20" x2="20" y2="8"/></svg>';
+    }
+    return '<svg viewBox="0 0 28 28" aria-hidden="true">' + GEO.stampSvg(id, 14, 14, 22, 'currentColor', 1.7) + '</svg>';
+  }
+  function buildStampButtons() {
+    [['#c-stamp', state.cookies.stamp], ['#k-stamp', state.cake.stamp]].forEach(([sel, cur]) => {
+      const host = $(sel);
+      if (!host) return;
+      host.innerHTML = GEO.STAMP_IDS.map(id =>
+        `<button type="button" role="radio" data-stamp-id="${id}" aria-checked="${(cur || 'none') === id}">${stampTileSvg(id)}<span>${SHEETS.esc(t('stamp.' + id))}</span></button>`
+      ).join('');
+    });
+  }
+
   /** Bind a range/number/checkbox/text control to a state path; outputs get a formatted value. */
   function bind(id, obj, key, opts) {
     const el = $('#' + id);
@@ -246,13 +272,27 @@
   /* ======================================================================
      MODULE 1 · COOKIES
      ====================================================================== */
-  let cookieModel = { items: [], guard: null, parsed: null };
+  let cookieModel = { items: [], guard: null, parsed: null, picOnly: false };
+  let processedCookieImg = null, cookieImgTimer = 0, cookieImgBound = false;
+
+  function cookieHasPic() {
+    const c = state.cookies;
+    return !!((processedCookieImg && c.img) || (c.stamp && c.stamp !== 'none'));
+  }
 
   function computeCookies() {
     const c = state.cookies;
     const parsed = NAMES.parseGuestList(c.text, { pairMode: c.pair, max: NAMES.MAX_ITEMS });
-    const guard = NAMES.guard(parsed.items, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, measure: measurer(c.font) });
-    cookieModel = { items: parsed.items, guard: guard, parsed: parsed };
+    const hasPic = cookieHasPic();
+    let items = parsed.items, picOnly = false;
+    if (!items.length && hasPic) {
+      const n = Math.min(60, Math.max(1, Math.round(+c.qty || 6)));
+      items = Array.from({ length: n }, (_, i) => ({ l1: '', l2: '', line: i }));
+      picOnly = true;
+    }
+    const stampFrac = (hasPic && !picOnly) ? ((+c.stampScale || 34) / 100) : 0;
+    const guard = NAMES.guard(parsed.items, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, stampFrac: stampFrac, measure: measurer(c.font) });
+    cookieModel = { items: items, textItems: parsed.items, guard: guard, parsed: parsed, picOnly: picOnly };
     return cookieModel;
   }
 
@@ -265,7 +305,49 @@
     $('#c-unit').options[0].textContent = mmLabel();
   }
 
+  function syncCookieStampUI() {
+    const c = state.cookies, hasPic = cookieHasPic(), hasNames = NAMES.parseGuestList(c.text, { pairMode: c.pair }).items.length > 0;
+    const optsEl = $('#c-stamp-opts'), qtyWrap = $('#c-qty-wrap');
+    if (optsEl) optsEl.hidden = !hasPic;
+    if (qtyWrap) qtyWrap.hidden = !(hasPic && !hasNames);
+    const clearBtn = $('#c-img-clear'), imgCtrl = $('#c-img-controls');
+    if (clearBtn) clearBtn.hidden = !c.img;
+    if (imgCtrl) imgCtrl.hidden = !c.img;
+    if (c.img) $$('[data-cimg-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-cimg-mode') === c.img.mode)));
+    $$('#c-stamp [data-stamp-id]').forEach(b => b.setAttribute('aria-checked', String(b.getAttribute('data-stamp-id') === (c.stamp || 'none'))));
+  }
+
+  function processCookieImage() {
+    const im = state.cookies.img;
+    if (!im || !im.src) { processedCookieImg = null; syncCookieStampUI(); renderCookies(); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const nw = img.naturalWidth || 600, nh = img.naturalHeight || 600;
+        const isSvg = /^data:image\/svg/i.test(im.src);
+        const sz = isSvg ? { w: Math.round(nw * 800 / Math.max(nw, nh)), h: Math.round(nh * 800 / Math.max(nw, nh)) } : CONTOUR.fit(nw, nh, 800);
+        const cv = document.createElement('canvas'); cv.width = sz.w; cv.height = sz.h;
+        const cx = cv.getContext('2d');
+        cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, sz.w, sz.h);
+        cx.drawImage(img, 0, 0, sz.w, sz.h);
+        const data = cx.getImageData(0, 0, sz.w, sz.h);
+        const out = CONTOUR.process(data.data, sz.w, sz.h, { mode: im.mode, threshold: im.thr, invert: im.inv, mirror: im.mir });
+        const od = cx.createImageData(sz.w, sz.h); od.data.set(out);
+        cx.clearRect(0, 0, sz.w, sz.h); cx.putImageData(od, 0, 0);
+        processedCookieImg = { href: cv.toDataURL('image/png'), aspect: sz.h / sz.w };
+        syncCookieStampUI(); renderCookies();
+        if (state.tab === 'print') renderPrint();
+      } catch (e) {
+        processedCookieImg = null; toast(t('t.imgFail'), 'bad'); renderCookies();
+      }
+    };
+    img.onerror = () => toast(t('t.imgFail'), 'bad');
+    img.src = im.src;
+  }
+  function scheduleCookieImage() { clearTimeout(cookieImgTimer); cookieImgTimer = setTimeout(processCookieImage, 90); }
+
   function renderCookies() {
+    syncCookieStampUI();
     const c = state.cookies, m = computeCookies(), g = m.guard;
     $('#c-count').textContent = t('c.count', { n: m.items.length });
     const tr = $('#c-trunc');
@@ -279,29 +361,35 @@
       prev.innerHTML = `<p class="empty">${SHEETS.esc(t('c.empty'))}</p>`;
       return;
     }
-    const bad = !g.ok, w = g.perItem[g.widestIndex];
-    guardEl.innerHTML =
-      `<div class="guard-big${bad ? ' bad' : ''}">${nf(g.fontMm, 1)}<small>${mmLabel()}</small></div>` +
-      `<div class="guard-meta"><span>${SHEETS.esc(t('c.uniform'))}</span>` +
-      `<span>${SHEETS.esc(t('c.widest'))}: <b>№${g.widestIndex + 1} «${SHEETS.esc(w.widestLine)}»</b> · ${SHEETS.esc(w.limitedBy === 'width' ? t('c.limitW') : t('c.limitH'))}</span>` +
-      (g.lowIndices.length
-        ? `<span class="status-chip bad">${SHEETS.esc(t('c.low', { min: nf(NAMES.MIN_FONT_MM, 1), n: g.lowIndices.length }))}</span>`
-        : `<span class="status-chip ok">✓ ${SHEETS.esc(t('c.ok', { min: nf(NAMES.MIN_FONT_MM, 1) }))}</span>`) + '</div>';
-    issues.innerHTML = g.lowIndices.map(i => {
-      const it = m.items[i];
-      return `<button type="button" class="issue" data-jump="${i}">№${i + 1} ${SHEETS.esc(it.l1 + (it.l2 ? ' / ' + it.l2 : ''))} · ${nf(g.perItem[i].fit, 1)} ${mmLabel()}</button>`;
-    }).join('') + (g.lowIndices.length ? `<p class="hint">${SHEETS.esc(t('c.tipLow'))}</p>` : '');
+    if (m.picOnly) {
+      guardEl.innerHTML = `<div class="guard-meta"><span class="status-chip ok">✓ ${SHEETS.esc(t('c.stampTitle'))} · ${m.items.length} × ${nf(c.sizeMm, 0)} ${mmLabel()}</span></div>`;
+      issues.innerHTML = '';
+    } else {
+      const bad = !g.ok, w = g.perItem[g.widestIndex];
+      guardEl.innerHTML =
+        `<div class="guard-big${bad ? ' bad' : ''}">${nf(g.fontMm, 1)}<small>${mmLabel()}</small></div>` +
+        `<div class="guard-meta"><span>${SHEETS.esc(t('c.uniform'))}</span>` +
+        `<span>${SHEETS.esc(t('c.widest'))}: <b>№${g.widestIndex + 1} «${SHEETS.esc(w.widestLine)}»</b> · ${SHEETS.esc(w.limitedBy === 'width' ? t('c.limitW') : t('c.limitH'))}</span>` +
+        (g.lowIndices.length
+          ? `<span class="status-chip bad">${SHEETS.esc(t('c.low', { min: nf(NAMES.MIN_FONT_MM, 1), n: g.lowIndices.length }))}</span>`
+          : `<span class="status-chip ok">✓ ${SHEETS.esc(t('c.ok', { min: nf(NAMES.MIN_FONT_MM, 1) }))}</span>`) + '</div>';
+      issues.innerHTML = g.lowIndices.map(i => {
+        const it = m.items[i];
+        return `<button type="button" class="issue" data-jump="${i}">№${i + 1} ${SHEETS.esc(it.l1 + (it.l2 ? ' / ' + it.l2 : ''))} · ${nf(g.perItem[i].fit, 1)} ${mmLabel()}</button>`;
+      }).join('') + (g.lowIndices.length ? `<p class="hint">${SHEETS.esc(t('c.tipLow'))}</p>` : '');
+    }
 
-    // preview grid
     const os = GEO.outlineSize(c.shape, c.sizeMm), gap = 5, numH = 5.5;
     const cols = Math.max(1, Math.min(m.items.length, Math.round(Math.sqrt(m.items.length * 1.7)), 8));
     const rows = Math.ceil(m.items.length / cols);
     const W = cols * os.w + (cols + 1) * gap, H = rows * (os.h + numH) + (rows + 1) * gap;
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GEO.fmt(W)} ${GEO.fmt(H)}" role="img" aria-label="${SHEETS.esc(t('tab.cookies'))}">`;
+    const cImgObj = (processedCookieImg && c.img) ? { href: processedCookieImg.href, aspect: processedCookieImg.aspect } : null;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${GEO.fmt(W)} ${GEO.fmt(H)}" role="img" aria-label="${SHEETS.esc(t('tab.cookies'))}">`;
     m.items.forEach((it, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       const cx = gap + col * (os.w + gap) + os.w / 2, cy = gap + row * (os.h + numH + gap) + numH + os.h / 2;
-      svg += SHEETS.cookie(it, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: g.fontMm, lineHeight: g.lineHeight, cx, cy, number: i + 1, numberSize: 4, flag: g.perItem[i].low, guides: c.guides, idx: i });
+      const isLow = !m.picOnly && g.perItem[i] && g.perItem[i].low;
+      svg += SHEETS.cookie(it, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: g.fontMm || 5, lineHeight: g.lineHeight, stamp: c.stamp, stampScale: c.stampScale, image: cImgObj, cx, cy, number: i + 1, numberSize: 4, flag: isLow, guides: c.guides, idx: i });
     });
     prev.innerHTML = svg + '</svg>';
   }
@@ -352,8 +440,49 @@
     });
     $('#c-unit').addEventListener('change', e => { state.cookies.unit = e.target.value; syncSizeInputs(); save(); });
     $('#c-to-print').addEventListener('click', () => { state.print.cookies = true; syncPrintInputs(); showTab('print'); window.scrollTo({ top: $('#panel-print').offsetTop - 140, behavior: 'smooth' }); });
+    $('#c-stamp').addEventListener('click', e => {
+      const b = e.target.closest('[data-stamp-id]');
+      if (!b) return;
+      state.cookies.stamp = b.getAttribute('data-stamp-id');
+      syncCookieStampUI(); renderCookies(); save();
+    });
+    bind('c-stamp-scale', c, 'stampScale', { fmt: v => Math.round(v) + '%', after: renderCookies });
+    bind('c-qty', c, 'qty', { num: true, after: renderCookies });
+    $('#c-img-file').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const prev = state.cookies.img || {};
+        state.cookies.img = { src: fr.result, mode: prev.mode || 'edges', thr: prev.thr || 115, inv: !!prev.inv, mir: !!prev.mir };
+        initCookieImgBindings(); syncCookieStampUI(); processCookieImage(); save();
+      };
+      fr.onerror = () => toast(t('t.imgFail'), 'bad');
+      fr.readAsDataURL(file);
+      e.target.value = '';
+    });
+    $$('[data-cimg-mode]').forEach(b => b.addEventListener('click', () => {
+      if (!state.cookies.img) return;
+      state.cookies.img.mode = b.getAttribute('data-cimg-mode'); syncCookieStampUI(); scheduleCookieImage(); save();
+    }));
+    $('#c-img-clear').addEventListener('click', () => { state.cookies.img = null; processedCookieImg = null; syncCookieStampUI(); renderCookies(); save(); });
+    initCookieImgBindings(); syncCookieStampUI();
     $('#c-to-proof').addEventListener('click', () => { setProofKind(state.cake && state.proof.kind === 'cake' ? 'both' : 'cookies'); showTab('print'); $('#proof-maker').scrollIntoView({ behavior: 'smooth' }); });
     syncSizeInputs();
+  }
+  function initCookieImgBindings() {
+    if (!state.cookies.img) return;
+    const im = () => state.cookies.img;
+    if (cookieImgBound) {
+      $('#c-img-thr').value = state.cookies.img.thr;
+      $('#c-img-inv').checked = !!state.cookies.img.inv;
+      $('#c-img-mir').checked = !!state.cookies.img.mir;
+      return;
+    }
+    cookieImgBound = true;
+    bind('c-img-thr', im, 'thr', { fmt: v => String(Math.round(v)), after: scheduleCookieImage });
+    bind('c-img-inv', im, 'inv', { after: scheduleCookieImage });
+    bind('c-img-mir', im, 'mir', { after: scheduleCookieImage });
   }
 
   /* ======================================================================
@@ -362,15 +491,26 @@
   let processedImg = null; // { href, aspect }
   let imgTimer = 0;
 
-  function cakeModel() {
+  function cakeModel(forPreview) {
     const k = state.cake;
+    const hasAnyReal = !!(
+      (k.center && k.center.trim()) ||
+      (k.top && k.top.trim()) ||
+      (k.bot && k.bot.trim()) ||
+      (k.stamp && k.stamp !== 'none') ||
+      (processedImg && k.img)
+    );
+    const useGhost = !!(forPreview && !hasAnyReal);
+    const demo = useGhost ? cakeDemoText(lang) : null;
     return {
       diameterMm: k.d * 10, fontId: k.font,
-      center: { text: k.center, size: k.centerSize, offset: k.centerOff },
-      top: { text: k.top, size: k.topSize, radius: k.topR, spacing: k.topSp, rotation: k.topRot },
-      bottom: { text: k.bot, size: k.botSize, radius: k.botR, spacing: k.botSp, rotation: k.botRot },
+      ghost: useGhost,
+      center: { text: useGhost ? demo.center : k.center, size: k.centerSize, offset: k.centerOff },
+      top: { text: useGhost ? demo.top : k.top, size: k.topSize, radius: k.topR, spacing: k.topSp, rotation: k.topRot },
+      bottom: { text: useGhost ? demo.bot : k.bot, size: k.botSize, radius: k.botR, spacing: k.botSp, rotation: k.botRot },
       slices: +k.slices, sliceRotation: k.sliceRot, rings: k.rings,
       markers: { count: k.markers, radius: k.markerR, size: Math.max(2, Math.min(5, k.d * 0.18)) },
+      stamp: (k.stamp && k.stamp !== 'none') ? { id: k.stamp, sizeMm: +k.stampSize || 34, offsetY: +k.stampOff || 0 } : null,
       image: processedImg && k.img ? { href: processedImg.href, aspect: processedImg.aspect, sizeMm: k.d * 10 * k.img.scale / 100, offsetY: k.img.off } : null
     };
   }
@@ -388,7 +528,7 @@
     const n = cakeSheetsCount(D), paperLabel = state.print.paper === 'letter' ? 'US Letter' : 'A4';
     $('#k-sheets').textContent = n === 1 ? t('k.oneSheet') + ' (' + paperLabel + ')' : t('k.sheets', { paper: paperLabel, n: n }) + ' · ' + t('sheet.overlap') + ' 10 ' + mmLabel();
     const S = D + pad * 2;
-    $('#k-preview').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${S} ${S}" role="img" aria-label="${SHEETS.esc(t('k.title'))}">${SHEETS.cakeTop(cakeModel(), S / 2, S / 2, 'kpv')}</svg>`;
+    $('#k-preview').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${S} ${S}" role="img" aria-label="${SHEETS.esc(t('k.title'))}">${SHEETS.cakeTop(cakeModel(true), S / 2, S / 2, 'kpv')}</svg>`;
   }
 
   function processImage() {
@@ -477,6 +617,33 @@
       state.cake.img.mode = b.getAttribute('data-img-mode'); syncImgControls(); scheduleImage(); save();
     }));
     $('#k-img-clear').addEventListener('click', () => { state.cake.img = null; processedImg = null; syncImgControls(); renderCake(); save(); });
+    $('#k-demo').addEventListener('click', () => {
+      const dm = cakeDemoText(lang);
+      state.cake.center = center.value = dm.center;
+      state.cake.top = top.value = dm.top;
+      state.cake.bot = bot.value = dm.bot;
+      renderCake(); save();
+    });
+    $('#k-clear-text').addEventListener('click', () => {
+      state.cake.center = center.value = '';
+      state.cake.top = top.value = '';
+      state.cake.bot = bot.value = '';
+      renderCake(); save();
+    });
+    const syncCakeStampUI = () => {
+      const hasSt = !!(state.cake.stamp && state.cake.stamp !== 'none');
+      $('#k-stamp-opts').hidden = !hasSt;
+      $$('#k-stamp [data-stamp-id]').forEach(b => b.setAttribute('aria-checked', String(b.getAttribute('data-stamp-id') === (state.cake.stamp || 'none'))));
+    };
+    $('#k-stamp').addEventListener('click', e => {
+      const b = e.target.closest('[data-stamp-id]');
+      if (!b) return;
+      state.cake.stamp = b.getAttribute('data-stamp-id');
+      syncCakeStampUI(); renderCake(); save();
+    });
+    bind('k-stamp-size', k, 'stampSize', { fmt: mm, after: r });
+    bind('k-stamp-off', k, 'stampOff', { fmt: mm, after: r });
+    syncCakeStampUI();
     initImgBindings(); syncImgControls();
     $('#k-to-print').addEventListener('click', () => { state.print.cake = true; syncPrintInputs(); showTab('print'); });
     $('#k-to-proof').addEventListener('click', () => { setProofKind(cookieModel.items.length ? 'both' : 'cake'); showTab('print'); $('#proof-maker').scrollIntoView({ behavior: 'smooth' }); });
@@ -725,7 +892,7 @@
       paper: p.paper, mirror: p.mirror, numbering: p.numbering, lang: lang, idPrefix: idPrefix || 'pv',
       include: { calib: p.calib, cookies: p.cookies, cake: p.cake, lambeth: p.lambeth, mini: p.mini },
       order: { title: p.order, customer: p.customer, date: new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU'), rev: currentRevSync() },
-      cookies: { items: cookieModel.items, shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: cookieModel.guard ? cookieModel.guard.fontMm : 5, lineHeight: NAMES.LINE_HEIGHT },
+      cookies: { items: cookieModel.items, shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: cookieModel.guard ? cookieModel.guard.fontMm : 5, lineHeight: NAMES.LINE_HEIGHT, stamp: c.stamp, stampScale: c.stampScale, image: (processedCookieImg && c.img) ? { href: processedCookieImg.href, aspect: processedCookieImg.aspect } : null },
       cake: cakeModel(),
       lambeth: lambethOpts()
     };
@@ -793,7 +960,7 @@
           numbering: state.print.numbering,
           order: state.print.order,
           customer: state.print.customer,
-          cookies: { sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, items: cookieModel.items },
+          cookies: { sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, stamp: state.cookies.stamp, stampScale: state.cookies.stampScale, items: cookieModel.items },
           cake: state.cake,
           lambeth: state.lambeth
         });
@@ -811,12 +978,13 @@
     if (!cookieModel.guard) computeCookies();
     const kind = state.proof.kind, c = state.cookies, k = state.cake;
     const p = { o: state.print.order || '', m: state.proof.maker || '' };
-    if (kind !== 'cake' && cookieModel.items.length) {
+    if (kind !== 'cake' && cookieModel.textItems && cookieModel.textItems.length) {
       p.f = c.font; p.s = c.shape; p.z = c.sizeMm; p.fm = cookieModel.guard.fontMm;
-      p.i = cookieModel.items.map(it => it.l2 ? [it.l1, it.l2] : it.l1);
+      if (c.stamp && c.stamp !== 'none') { p.st = c.stamp; p.ss = c.stampScale; }
+      p.i = cookieModel.textItems.map(it => it.l2 ? [it.l1, it.l2] : it.l1);
     }
     if (kind !== 'cookies' && (k.center || k.top || k.bot)) {
-      p.c = { d: k.d * 10, tx: k.center, ta: k.top, ba: k.bot, f: k.font, sl: +k.slices || 0, g: [k.centerSize, k.centerOff, k.topSize, k.topR, k.topSp, k.topRot, k.botSize, k.botR, k.botSp, k.botRot] };
+      p.c = { d: k.d * 10, tx: k.center, ta: k.top, ba: k.bot, f: k.font, sl: +k.slices || 0, st: (k.stamp && k.stamp !== 'none') ? k.stamp : '', sz: k.stampSize, so: k.stampOff, g: [k.centerSize, k.centerOff, k.topSize, k.topR, k.topSp, k.topRot, k.botSize, k.botR, k.botSp, k.botRot] };
     }
     return PROOF.normalize(p);
   }
@@ -928,7 +1096,7 @@
     $('#f-reset').addEventListener('click', async () => {
       const yes = await modal({ title: t('m.resetTitle'), text: t('m.resetText'), ok: t('m.confirm'), cancel: t('m.cancel') });
       if (!yes) return;
-      state = defaults(lang); processedImg = null;
+      state = defaults(lang); processedImg = null; processedCookieImg = null;
       reloadInputs(); save(); toast(t('t.reset'));
     });
   }
@@ -937,10 +1105,11 @@
     // re-sync every bound input from state
     $('#c-list').value = state.cookies.text;
     $('#c-pair').checked = state.cookies.pair; $('#c-guides').checked = state.cookies.guides; $('#c-margin').value = state.cookies.marginMm;
-    syncSizeInputs(); buildShapeButtons(); fillFontSelects();
+    syncSizeInputs(); buildShapeButtons(); buildStampButtons(); fillFontSelects();
+    $('#c-stamp-scale').value = state.cookies.stampScale; $('#c-qty').value = state.cookies.qty;
     const k = state.cake;
     $('#k-center').value = k.center; $('#k-top').value = k.top; $('#k-bot').value = k.bot;
-    ['center-size:centerSize', 'center-off:centerOff', 'top-size:topSize', 'top-r:topR', 'top-sp:topSp', 'top-rot:topRot', 'bot-size:botSize', 'bot-r:botR', 'bot-sp:botSp', 'bot-rot:botRot', 'slices:slices', 'slice-rot:sliceRot', 'rings:rings', 'markers:markers', 'marker-r:markerR']
+    ['stamp-size:stampSize', 'stamp-off:stampOff', 'center-size:centerSize', 'center-off:centerOff', 'top-size:topSize', 'top-r:topR', 'top-sp:topSp', 'top-rot:topRot', 'bot-size:botSize', 'bot-r:botR', 'bot-sp:botSp', 'bot-rot:botRot', 'slices:slices', 'slice-rot:sliceRot', 'rings:rings', 'markers:markers', 'marker-r:markerR']
       .forEach(pair => { const [id, key] = pair.split(':'); $('#k-' + id).value = k[key]; });
     const l = state.lambeth;
     ['d', 'h', 'waves', 'drop', 'top', 'pricks', 'glue'].forEach(key => { $('#l-' + key).value = l[key]; });
@@ -949,6 +1118,7 @@
     $('#q-maker').value = state.proof.maker; setProofKind(state.proof.kind);
     syncImgControls(); initImgBindings();
     if (state.cake.img) processImage();
+    if (state.cookies.img) processCookieImage();
     refreshOutputs();
     renderAll();
     showTab(state.tab);
@@ -969,7 +1139,7 @@
   /* ---------------- boot ---------------- */
   function boot() {
     I18N.apply();
-    fillFontSelects(); buildShapeButtons();
+    fillFontSelects(); buildShapeButtons(); buildStampButtons();
     initCookies(); initCake(); initLambeth(); initBatch(); initPrint(); initProof(); initFooter();
     // App Store link appears only when configured in js/core/site.js
     if (SITE.APP.appStore) {
@@ -979,6 +1149,7 @@
       ios.replaceWith(a); I18N.apply(a);
     }
     if (state.cake.img && state.cake.img.src) processImage();
+    if (state.cookies.img && state.cookies.img.src) processCookieImage();
     try {
       const qt = new URLSearchParams(window.location.search).get('tab');
       if (qt && TABS.includes(qt)) state.tab = qt;

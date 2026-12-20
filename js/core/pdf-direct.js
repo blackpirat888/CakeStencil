@@ -239,7 +239,9 @@
             '0.05 0.48 0.35 RG 1.1 w',
             shapeOutlineCmd(cakeShape, tcx, tcy, diamMm)
           ];
-          var topRad = Math.min(cakeBox.w, cakeBox.h) / 2 * ((Number(doc.cake.topR) || 85) / 100);
+          var isHeart = cakeShape === 'heart';
+          var arcTcy = isHeart ? tcy + cakeBox.h * 0.04 : tcy;
+          var topRad = Math.min(cakeBox.w, cakeBox.h) / 2 * (isHeart ? 0.68 : 1) * ((Number(doc.cake.topR) || 85) / 100);
           tCmds.push('[3 2] 0 d 0.60 0.47 0.15 RG 0.55 w');
           tCmds.push(shapeOutlineCmd(cakeShape, tcx, tcy, diamMm * ((Number(doc.cake.topR) || 85) / 100)));
           tCmds.push('[] 0 d');
@@ -257,9 +259,9 @@
           if (doc.cake.stamp && doc.cake.stamp !== 'none') {
             tCmds.push(stampCmd(doc.cake.stamp, tcx, tcy + (Number(doc.cake.stampOff) || 0), Number(doc.cake.stampSize) || 34));
           }
-          if (doc.cake.top) tCmds.push(textCmd(tcx - 22, tcy - topRad * 0.85, 11, doc.cake.top));
-          if (doc.cake.center) tCmds.push(textCmd(tcx - 18, tcy, 14, String(doc.cake.center).replace(/\n/g, ' / ')));
-          if (doc.cake.bot) tCmds.push(textCmd(tcx - 22, tcy + topRad * 0.88, 10, doc.cake.bot));
+          if (doc.cake.top) tCmds.push(textCmd(tcx - 22, arcTcy - topRad * 0.85, 11, doc.cake.top));
+          if (doc.cake.center) tCmds.push(textCmd(tcx - 18, isHeart ? tcy - cakeBox.h * 0.03 : tcy, 14, String(doc.cake.center).replace(/\n/g, ' / ')));
+          if (doc.cake.bot) tCmds.push(textCmd(tcx - 22, arcTcy + topRad * 0.88, 10, doc.cake.bot));
           tCmds.push('Q');
           tCmds.push('0 0 0 RG 0.55 w');
           tCmds.push(bullseyeCross(18, 24));

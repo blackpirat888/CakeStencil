@@ -134,24 +134,27 @@
     }
     var textOp = c.ghost ? ' fill-opacity="0.28"' : '';
     var fa = fontAttrs(c.fontId) + textOp;
+    var isHeart = shp === 'heart', cakeH = GEO.outlineSize(shp, c.diameterMm).h;
+    var centerBaseY = isHeart ? cy - cakeH * 0.03 : cy;
     var ct = c.center || {};
     if (ct.text) {
       var lines = String(ct.text).split('\n').filter(function (l) { return l.trim(); });
-      var fs = +ct.size || 12, lh = 1.2;
+      var fs = (+ct.size || 12) * (isHeart ? 0.9 : 1), lh = 1.2;
       lines.forEach(function (line, i) {
-        var y = cy + (+ct.offset || 0) + (i - (lines.length - 1) / 2) * fs * lh;
+        var y = centerBaseY + (+ct.offset || 0) + (i - (lines.length - 1) / 2) * fs * lh;
         s += '<text x="' + f(cx) + '" y="' + f(y) + '" ' + fa + ' font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central" fill="' + INK + '">' + esc(line.trim()) + '</text>';
       });
     }
-    var arcBaseR = Math.min(R, (GEO.outlineSize(shp, c.diameterMm).h) / 2);
+    var arcCy = isHeart ? cy + cakeH * 0.04 : cy;
+    var arcBaseR = Math.min(R, cakeH / 2) * (isHeart ? 0.68 : 1);
     ['top', 'bottom'].forEach(function (side) {
       var t = c[side];
       if (!t || !t.text) return;
-      var fs2 = +t.size || 8, outer = arcBaseR * (+t.radius || 85) / 100;
+      var fs2 = (+t.size || 8) * (isHeart ? 0.88 : 1), outer = arcBaseR * (+t.radius || 85) / 100;
       var r = side === 'top' ? Math.max(1, outer - 0.72 * fs2) : outer;
       var id = idp + '-' + side;
-      s += '<g transform="rotate(' + f(+t.rotation || 0) + ' ' + f(cx) + ' ' + f(cy) + ')">' +
-        '<path id="' + id + '" d="' + GEO.arcPath(cx, cy, r, side) + '" fill="none" stroke="none"/>' +
+      s += '<g transform="rotate(' + f(+t.rotation || 0) + ' ' + f(cx) + ' ' + f(arcCy) + ')">' +
+        '<path id="' + id + '" d="' + GEO.arcPath(cx, arcCy, r, side) + '" fill="none" stroke="none"/>' +
         '<text ' + fa + ' font-size="' + f(fs2) + '" letter-spacing="' + f(+t.spacing || 0) + '" fill="' + INK + '">' +
         '<textPath href="#' + id + '" xlink:href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(t.text) + '</textPath></text></g>';
     });

@@ -12,8 +12,8 @@
 <p>
   <a href="https://blackpirat888.github.io/CakeStencil/"><img src="https://img.shields.io/badge/OPEN_WEB_STUDIO-LIVE_($0)-E5C158?style=for-the-badge&labelColor=111615" alt="Open CakeStencil Web Studio" /></a>
   <a href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/"><img src="https://img.shields.io/badge/GUIDE-PAN_CONVERSION_TABLES-10B981?style=for-the-badge&labelColor=111615" alt="Cake Pan Conversion Tables" /></a>
-  <a href="https://play.google.com/store/apps/details?id=app.colibrilabs.cakestencil"><img src="https://img.shields.io/badge/GOOGLE_PLAY-PRE--RELEASE-52A89E?style=for-the-badge&logo=googleplay&logoColor=E5C158&labelColor=111615" alt="Google Play (Pre-Release Placeholder)" /></a>
-  <a href="https://apps.apple.com/app/cake-cookie-stencil-pro/id0000000000"><img src="https://img.shields.io/badge/APP_STORE-COMING_SOON-52A89E?style=for-the-badge&logo=apple&logoColor=E5C158&labelColor=111615" alt="iOS App Store (Coming Soon Placeholder)" /></a>
+  <a href="https://blackpirat888.github.io/CakeStencil/get/"><img src="https://img.shields.io/badge/GOOGLE_PLAY-PRE--RELEASE-52A89E?style=for-the-badge&logo=googleplay&logoColor=E5C158&labelColor=111615" alt="Google Play (Pre-Release Placeholder)" /></a>
+  <a href="https://blackpirat888.github.io/CakeStencil/get/"><img src="https://img.shields.io/badge/APP_STORE-COMING_SOON-52A89E?style=for-the-badge&logo=apple&logoColor=E5C158&labelColor=111615" alt="iOS App Store (Coming Soon Placeholder)" /></a>
   <a href="#legal-privacy-policy--terms-of-use-en--ru"><img src="https://img.shields.io/badge/LEGAL-PRIVACY_%26_TERMS-243D33?style=for-the-badge&labelColor=111615" alt="Privacy Policy & Terms of Use" /></a>
 </p>
 
@@ -25,8 +25,8 @@
 | :--- | :--- | :--- | :--- |
 | **CakeStencil Web Studio** | Desktop & Mobile Browser (`EN` / `RU`) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/CakeStencil/](https://blackpirat888.github.io/CakeStencil/) |
 | **Pan & Frosting Reference Guide** | Browser Reference (`16–26 cm`, Square, Bento) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/CakeStencil/pan-batch-guide/](https://blackpirat888.github.io/CakeStencil/pan-batch-guide/) |
-| **Cake & Cookie Stencil Pro** *(Android)* | Android (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(Placeholder link until store listing goes live)* | [Google Play Store Listing](https://play.google.com/store/apps/details?id=app.colibrilabs.cakestencil) |
-| **Cake & Cookie Stencil Pro** *(iOS)* | iPhone & iPad (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(Placeholder ID `id0000000000` until App Store release)* | [Apple App Store Listing](https://apps.apple.com/app/cake-cookie-stencil-pro/id0000000000) |
+| **Cake & Cookie Stencil Pro** *(Android)* | Android (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(Closed Beta — live status at `/CakeStencil/get/`)* | [Release Status (`/CakeStencil/get/`)](https://blackpirat888.github.io/CakeStencil/get/) |
+| **Cake & Cookie Stencil Pro** *(iOS)* | iPhone & iPad (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(In Review · Apple ID `6849786236` — live status at `/CakeStencil/get/`)* | [Release Status (`/CakeStencil/get/`)](https://blackpirat888.github.io/CakeStencil/get/) |
 | **Official Legal Page** | Unified Web + Mobile Privacy & Terms | 🟢 **Live** | [https://blackpirat888.github.io/CakeStencil/legal/](https://blackpirat888.github.io/CakeStencil/legal/) |
 
 ---
@@ -142,7 +142,7 @@
 
 ### Support & Studio Portal
 
-- **Studio Portal:** [https://blackpirat888.github.io/](https://blackpirat888.github.io/)
+- **Colibri Labs Studio Hub (All Apps ↗):** [https://blackpirat888.github.io/](https://blackpirat888.github.io/)
 - **Related Micro-Tool:** [Round Cake Pan Size Converter (EN / RU / DE / ES)](https://blackpirat888.github.io/pan-size/)
 - **Developer Support:** [blackpirat888@gmail.com](mailto:blackpirat888@gmail.com)
 

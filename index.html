@@ -191,7 +191,11 @@
       <div class="card controls">
         <h2 data-i18n="k.title">Cake &amp; bento: top view</h2>
         <div class="field">
-          <div class="label-row"><label for="k-d" data-i18n="k.diameter">Diameter</label><span class="inline-inputs"><input type="number" id="k-d-num" min="10" max="36" step="0.5" aria-label="cm"><span class="unit" data-i18n="u.cm">cm</span></span></div>
+          <span class="label" data-i18n="k.shape">Cake or pie shape</span>
+          <div class="shape-grid" id="k-shape" role="radiogroup" data-i18n-attr="aria-label:k.shape"></div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="k-d" data-i18n="k.diameter">Size / diameter</label><span class="inline-inputs"><input type="number" id="k-d-num" min="10" max="36" step="0.5" aria-label="cm"><span class="unit" data-i18n="u.cm">cm</span></span></div>
           <input type="range" id="k-d" min="10" max="36" step="0.5">
           <div class="chip-row" id="k-presets" data-i18n-attr="aria-label:k.presets">
             <button type="button" class="chip" data-d="10" data-i18n="k.bento">Bento 10</button>
@@ -237,11 +241,11 @@
             <label class="mini"><span data-i18n="k.rotation">Rotation, °</span><input type="range" id="k-bot-rot" min="-180" max="180" step="1"><output id="k-bot-rot-v"></output></label>
           </div>
         </details>
-        <details class="group">
-          <summary data-i18n="k.marks">Cake markings</summary>
+        <details class="group" open>
+          <summary data-i18n="k.marks">Cake, pie &amp; pizza slice markings</summary>
           <div class="grid2">
             <label class="mini"><span data-i18n="k.slices">Portion slices</span>
-              <select id="k-slices"><option value="0" data-i18n="k.none">none</option><option>6</option><option>8</option><option>10</option><option>12</option><option>14</option><option>16</option></select></label>
+              <select id="k-slices"><option value="0" data-i18n="k.none">none</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option><option>14</option><option>16</option></select></label>
             <label class="mini"><span data-i18n="k.sliceRot">Markings rotation, °</span><input type="range" id="k-slice-rot" min="0" max="90" step="1"><output id="k-slice-rot-v"></output></label>
             <label class="mini"><span data-i18n="k.rings">Concentric rings</span><input type="range" id="k-rings" min="0" max="4" step="1"><output id="k-rings-v"></output></label>
             <label class="mini"><span data-i18n="k.markers">Candles &amp; berries</span><input type="range" id="k-markers" min="0" max="24" step="1"><output id="k-markers-v"></output></label>

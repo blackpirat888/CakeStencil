@@ -22,9 +22,12 @@
     hexagon: { aspect: 0.866, safe: { w: 0.74, h: 0.52, dy: 0 } },
     plaque: { aspect: 0.62, safe: { w: 0.84, h: 0.66, dy: 0 } },
     oval: { aspect: 0.72, safe: { w: 0.84, h: 0.52, dy: 0 } },
-    cloud: { aspect: 0.73, safe: { w: 0.66, h: 0.46, dy: 0.04 } }
+    cloud: { aspect: 0.73, safe: { w: 0.66, h: 0.46, dy: 0.04 } },
+    square: { aspect: 1, safe: { w: 0.86, h: 0.58, dy: 0 } },
+    rect: { aspect: 0.72, safe: { w: 0.88, h: 0.62, dy: 0 } }
   };
-  var SHAPE_IDS = Object.keys(SHAPES);
+  var SHAPE_IDS = ['circle', 'heart', 'hexagon', 'plaque', 'oval', 'cloud'];
+  var CAKE_SHAPE_IDS = ['circle', 'heart', 'square', 'rect'];
 
   function shapeInfo(shape) { return SHAPES[shape] || SHAPES.circle; }
 
@@ -90,12 +93,70 @@
         }
         return d + 'Z';
       }
+      case 'square':
+      case 'rect': {
+        var cr = Math.min(4, Math.min(w, h) * 0.06);
+        return 'M' + f(x0 + cr) + ',' + f(y0) + 'H' + f(x0 + w - cr) +
+          'A' + f(cr) + ',' + f(cr) + ' 0 0 1 ' + f(x0 + w) + ',' + f(y0 + cr) + 'V' + f(y0 + h - cr) +
+          'A' + f(cr) + ',' + f(cr) + ' 0 0 1 ' + f(x0 + w - cr) + ',' + f(y0 + h) + 'H' + f(x0 + cr) +
+          'A' + f(cr) + ',' + f(cr) + ' 0 0 1 ' + f(x0) + ',' + f(y0 + h - cr) + 'V' + f(y0 + cr) +
+          'A' + f(cr) + ',' + f(cr) + ' 0 0 1 ' + f(x0 + cr) + ',' + f(y0) + 'Z';
+      }
       default: {
         var R = w / 2;
         return 'M' + f(cx - R) + ',' + f(cy) + 'A' + f(R) + ',' + f(R) + ' 0 1 1 ' + f(cx + R) + ',' + f(cy) +
           'A' + f(R) + ',' + f(R) + ' 0 1 1 ' + f(cx - R) + ',' + f(cy) + 'Z';
       }
     }
+  }
+
+  var HEART_UNIT_POLY = (function () {
+    var segs = [
+      [[50, 92], [20, 70], [0, 50], [0, 28]],
+      [[0, 28], [0, 12], [12, 0], [27, 0]],
+      [[27, 0], [38, 0], [46, 6], [50, 16]],
+      [[50, 16], [54, 6], [62, 0], [73, 0]],
+      [[73, 0], [88, 0], [100, 12], [100, 28]],
+      [[100, 28], [100, 50], [80, 70], [50, 92]]
+    ];
+    var pts = [];
+    segs.forEach(function (c) {
+      for (var i = 0; i < 24; i++) {
+        var t = i / 24, u = 1 - t;
+        var x = u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0];
+        var y = u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1];
+        pts.push([(x - 50) / 100, (y - 46) / 100]);
+      }
+    });
+    return pts;
+  })();
+
+  /** Exact distance from centre (0,0) to shape perimeter along ray angleRad. */
+  function shapeRayRadius(shape, w, angleRad) {
+    var h = w * shapeInfo(shape).aspect, a = w / 2, b = h / 2;
+    var dx = Math.cos(angleRad), dy = Math.sin(angleRad);
+    if (shape === 'square' || shape === 'rect') {
+      var tx = Math.abs(dx) > 1e-7 ? a / Math.abs(dx) : 1e9;
+      var ty = Math.abs(dy) > 1e-7 ? b / Math.abs(dy) : 1e9;
+      return Math.min(tx, ty);
+    }
+    if (shape === 'oval') {
+      return (a * b) / Math.sqrt(b * b * dx * dx + a * a * dy * dy);
+    }
+    if (shape === 'heart') {
+      var best = a * 0.6;
+      for (var i = 0; i < HEART_UNIT_POLY.length; i++) {
+        var p = HEART_UNIT_POLY[i], q = HEART_UNIT_POLY[(i + 1) % HEART_UNIT_POLY.length];
+        var px = p[0] * w, py = p[1] * w, vx = (q[0] - p[0]) * w, vy = (q[1] - p[1]) * w;
+        var det = dy * vx - dx * vy;
+        if (Math.abs(det) < 1e-9) continue;
+        var u = (dx * py - dy * px) / det;
+        var r = (py * vx - px * vy) / det;
+        if (u >= -1e-6 && u <= 1 + 1e-6 && r > 0) { best = r; break; }
+      }
+      return best;
+    }
+    return a;
   }
 
   /** 1-D split with fixed overlap and equal pieces: returns [{start,end}] covering [0,total]. */
@@ -340,7 +401,7 @@
   }
 
   return {
-    PAPER: PAPER, STAMPS: STAMPS, STAMP_IDS: STAMP_IDS, stampShapes: stampShapes, stampSvg: stampSvg, MARGIN: MARGIN, OVERLAP: OVERLAP, SHAPES: SHAPES, SHAPE_IDS: SHAPE_IDS,
+    PAPER: PAPER, STAMPS: STAMPS, STAMP_IDS: STAMP_IDS, stampShapes: stampShapes, stampSvg: stampSvg, MARGIN: MARGIN, OVERLAP: OVERLAP, SHAPES: SHAPES, SHAPE_IDS: SHAPE_IDS, CAKE_SHAPE_IDS: CAKE_SHAPE_IDS, shapeRayRadius: shapeRayRadius,
     outlineSize: outlineSize, safeBox: safeBox, shapePath: shapePath,
     split1D: split1D, tileLayout: tileLayout, registrationMarks: registrationMarks, printable: printable,
     cookieGrid: cookieGrid, lambethStrip: lambethStrip, stripPieces: stripPieces, arcPath: arcPath, fmt: f

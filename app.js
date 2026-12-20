@@ -38,7 +38,7 @@
       v: 1, tab: 'cookies',
       cookies: { text: '', pair: false, shape: 'circle', sizeMm: 70, unit: 'mm', marginMm: 3, font: 'script', guides: false, stamp: 'none', stampScale: 34, qty: 6, img: null },
       cake: {
-        d: 20, font: 'script', center: '', centerSize: 16, centerOff: 0,
+        shape: 'circle', d: 20, font: 'script', center: '', centerSize: 16, centerOff: 0,
         top: '', topSize: 11, topR: 90, topSp: 0.8, topRot: 0,
         bot: '', botSize: 7, botR: 92, botSp: 1, botRot: 0,
         slices: 0, sliceRot: 0, rings: 0, markers: 0, markerR: 82,
@@ -171,7 +171,7 @@
     } catch (e) { /* file:// on old engines */ }
     $('#c-list').value = state.cookies.text;
     $('#k-center').value = state.cake.center; $('#k-top').value = state.cake.top; $('#k-bot').value = state.cake.bot;
-    fillFontSelects(); buildShapeButtons(); buildStampButtons(); buildStampButtons(); applyTheme(theme); renderAll(); save();
+    fillFontSelects(); buildShapeButtons(); buildCakeShapeButtons(); buildStampButtons(); applyTheme(theme); renderAll(); save();
   }));
 
   /* ---------------- tabs ---------------- */
@@ -226,6 +226,28 @@
     $$('#c-shape [data-shape]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
     renderCookies(); save();
   });
+
+  function buildCakeShapeButtons() {
+    const host = $('#k-shape');
+    if (!host) return;
+    const cur = state.cake.shape || 'circle';
+    host.innerHTML = (GEO.CAKE_SHAPE_IDS || ['circle', 'heart', 'square', 'rect']).map(id => {
+      const d = GEO.shapePath(id, 20, 20, 32);
+      return `<button type="button" role="radio" data-cake-shape="${id}" aria-checked="${cur === id}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}"/></svg><span>${SHEETS.esc(t('shape.' + id))}</span></button>`;
+    }).join('');
+  }
+  const kShapeHost = $('#k-shape');
+  if (kShapeHost) {
+    kShapeHost.addEventListener('click', e => {
+      const b = e.target.closest('[data-cake-shape]');
+      if (!b) return;
+      state.cake.shape = b.getAttribute('data-cake-shape');
+      $$('#k-shape [data-cake-shape]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      renderCake();
+      if (state.tab === 'print') renderPrint();
+      save();
+    });
+  }
 
   function stampTileSvg(id) {
     if (id === 'none') {
@@ -357,8 +379,15 @@
 
     const guardEl = $('#c-guard'), issues = $('#c-issues'), prev = $('#c-preview');
     if (!m.items.length) {
-      guardEl.innerHTML = ''; issues.innerHTML = '';
-      prev.innerHTML = `<p class="empty">${SHEETS.esc(t('c.empty'))}</p>`;
+      const sampleItem = { l1: lang === 'en' ? 'Olivia' : 'Анна', l2: '' };
+      const sg = NAMES.guard([sampleItem], { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, stampFrac: 0, measure: measurer(c.font) });
+      const os0 = GEO.outlineSize(c.shape, c.sizeMm), pad0 = 6;
+      const W0 = os0.w + pad0 * 2, H0 = os0.h + pad0 * 2;
+      guardEl.innerHTML = `<div class="guard-meta"><span class="hint">${SHEETS.esc(t('c.sampleHint'))} · <b>${SHEETS.esc(t('shape.' + c.shape))}</b> (${nf(c.sizeMm, 0)} ${mmLabel()})</span></div>`;
+      issues.innerHTML = '';
+      prev.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${GEO.fmt(W0)} ${GEO.fmt(H0)}" style="max-width:280px;margin:0 auto;display:block" role="img" aria-label="${SHEETS.esc(t('shape.' + c.shape))}">` +
+        SHEETS.cookie(sampleItem, { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: sg.fontMm || 7, lineHeight: sg.lineHeight, cx: W0 / 2, cy: H0 / 2, guides: c.guides, ghost: true }) +
+        `</svg>`;
       return;
     }
     if (m.picOnly) {
@@ -503,7 +532,7 @@
     const useGhost = !!(forPreview && !hasAnyReal);
     const demo = useGhost ? cakeDemoText(lang) : null;
     return {
-      diameterMm: k.d * 10, fontId: k.font,
+      shape: k.shape || 'circle', diameterMm: k.d * 10, fontId: k.font,
       ghost: useGhost,
       center: { text: useGhost ? demo.center : k.center, size: k.centerSize, offset: k.centerOff },
       top: { text: useGhost ? demo.top : k.top, size: k.topSize, radius: k.topR, spacing: k.topSp, rotation: k.topRot },
@@ -515,20 +544,23 @@
     };
   }
 
-  function cakeSheetsCount(dMm) {
+  function cakeSheetsCount(dMm, shape) {
     const P = GEO.printable(state.print.paper);
-    if (dMm <= P.w && dMm <= P.h - 6) return 1;
-    return GEO.tileLayout(dMm, dMm, P.w, P.h - 6, GEO.OVERLAP).sheets;
+    const os = GEO.outlineSize(shape || 'circle', dMm);
+    if (os.w <= P.w && os.h <= P.h - 6) return 1;
+    return GEO.tileLayout(os.w, os.h, P.w, P.h - 6, GEO.OVERLAP).sheets;
   }
 
   function renderCake() {
     const k = state.cake, D = k.d * 10, pad = 6;
     $('#k-d').value = k.d; $('#k-d-num').value = k.d;
     $$('#k-presets [data-d]').forEach(b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-d') === +k.d)));
-    const n = cakeSheetsCount(D), paperLabel = state.print.paper === 'letter' ? 'US Letter' : 'A4';
+    $$('#k-shape [data-cake-shape]').forEach(b => b.setAttribute('aria-checked', String(b.getAttribute('data-cake-shape') === (k.shape || 'circle'))));
+    const n = cakeSheetsCount(D, k.shape), paperLabel = state.print.paper === 'letter' ? 'US Letter' : 'A4';
     $('#k-sheets').textContent = n === 1 ? t('k.oneSheet') + ' (' + paperLabel + ')' : t('k.sheets', { paper: paperLabel, n: n }) + ' · ' + t('sheet.overlap') + ' 10 ' + mmLabel();
-    const S = D + pad * 2;
-    $('#k-preview').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${S} ${S}" role="img" aria-label="${SHEETS.esc(t('k.title'))}">${SHEETS.cakeTop(cakeModel(true), S / 2, S / 2, 'kpv')}</svg>`;
+    const os = GEO.outlineSize(k.shape || 'circle', D);
+    const W = os.w + pad * 2, H = os.h + pad * 2;
+    $('#k-preview').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${GEO.fmt(W)} ${GEO.fmt(H)}" role="img" aria-label="${SHEETS.esc(t('k.title'))}">${SHEETS.cakeTop(cakeModel(true), W / 2, H / 2, 'kpv')}</svg>`;
   }
 
   function processImage() {
@@ -960,7 +992,7 @@
           numbering: state.print.numbering,
           order: state.print.order,
           customer: state.print.customer,
-          cookies: { sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, stamp: state.cookies.stamp, stampScale: state.cookies.stampScale, items: cookieModel.items },
+          cookies: { shape: state.cookies.shape, sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, stamp: state.cookies.stamp, stampScale: state.cookies.stampScale, items: cookieModel.items },
           cake: state.cake,
           lambeth: state.lambeth
         });
@@ -1105,7 +1137,7 @@
     // re-sync every bound input from state
     $('#c-list').value = state.cookies.text;
     $('#c-pair').checked = state.cookies.pair; $('#c-guides').checked = state.cookies.guides; $('#c-margin').value = state.cookies.marginMm;
-    syncSizeInputs(); buildShapeButtons(); buildStampButtons(); fillFontSelects();
+    syncSizeInputs(); buildShapeButtons(); buildCakeShapeButtons(); buildStampButtons(); fillFontSelects();
     $('#c-stamp-scale').value = state.cookies.stampScale; $('#c-qty').value = state.cookies.qty;
     const k = state.cake;
     $('#k-center').value = k.center; $('#k-top').value = k.top; $('#k-bot').value = k.bot;
@@ -1139,7 +1171,7 @@
   /* ---------------- boot ---------------- */
   function boot() {
     I18N.apply();
-    fillFontSelects(); buildShapeButtons(); buildStampButtons();
+    fillFontSelects(); buildShapeButtons(); buildCakeShapeButtons(); buildStampButtons();
     initCookies(); initCake(); initLambeth(); initBatch(); initPrint(); initProof(); initFooter();
     // App Store link appears only when configured in js/core/site.js
     if (SITE.APP.appStore) {

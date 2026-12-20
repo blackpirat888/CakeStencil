@@ -60,6 +60,68 @@
       ].join('\n');
     }
 
+    function ellipseCmd(cx, cyTop, rx, ry) {
+      var kx = 0.55228475 * rx, ky = 0.55228475 * ry;
+      return [
+        mx(cx + rx) + ' ' + my(cyTop) + ' m',
+        mx(cx + rx) + ' ' + my(cyTop + ky) + ' ' + mx(cx + kx) + ' ' + my(cyTop + ry) + ' ' + mx(cx) + ' ' + my(cyTop + ry) + ' c',
+        mx(cx - kx) + ' ' + my(cyTop + ry) + ' ' + mx(cx - rx) + ' ' + my(cyTop + ky) + ' ' + mx(cx - rx) + ' ' + my(cyTop) + ' c',
+        mx(cx - rx) + ' ' + my(cyTop - ky) + ' ' + mx(cx - kx) + ' ' + my(cyTop - ry) + ' ' + mx(cx) + ' ' + my(cyTop - ry) + ' c',
+        mx(cx + kx) + ' ' + my(cyTop - ry) + ' ' + mx(cx + rx) + ' ' + my(cyTop - ky) + ' ' + mx(cx + rx) + ' ' + my(cyTop) + ' c',
+        'S'
+      ].join('\n');
+    }
+
+    function shapeOutlineCmd(shape, cx, cyTop, wMm) {
+      if (!shape || shape === 'circle') return circleCmd(cx, cyTop, wMm / 2);
+      var os = GEO.outlineSize ? GEO.outlineSize(shape, wMm) : { w: wMm, h: wMm };
+      var w = os.w, h = os.h, x0 = cx - w / 2, y0 = cyTop - h / 2;
+      if (shape === 'oval') return ellipseCmd(cx, cyTop, w / 2, h / 2);
+      if (shape === 'square' || shape === 'rect' || shape === 'plaque') {
+        var r = shape === 'plaque' ? Math.min(8, h * 0.18) : Math.min(4, Math.min(w, h) * 0.06);
+        var k = 0.55228475 * r;
+        return [
+          mx(x0 + r) + ' ' + my(y0) + ' m',
+          mx(x0 + w - r) + ' ' + my(y0) + ' l',
+          mx(x0 + w - r + k) + ' ' + my(y0) + ' ' + mx(x0 + w) + ' ' + my(y0 + r - k) + ' ' + mx(x0 + w) + ' ' + my(y0 + r) + ' c',
+          mx(x0 + w) + ' ' + my(y0 + h - r) + ' l',
+          mx(x0 + w) + ' ' + my(y0 + h - r + k) + ' ' + mx(x0 + w - r + k) + ' ' + my(y0 + h) + ' ' + mx(x0 + w - r) + ' ' + my(y0 + h) + ' c',
+          mx(x0 + r) + ' ' + my(y0 + h) + ' l',
+          mx(x0 + r - k) + ' ' + my(y0 + h) + ' ' + mx(x0) + ' ' + my(y0 + h - r + k) + ' ' + mx(x0) + ' ' + my(y0 + h - r) + ' c',
+          mx(x0) + ' ' + my(y0 + r) + ' l',
+          mx(x0) + ' ' + my(y0 + r - k) + ' ' + mx(x0 + r - k) + ' ' + my(y0) + ' ' + mx(x0 + r) + ' ' + my(y0) + ' c',
+          'S'
+        ].join('\n');
+      }
+      if (shape === 'hexagon') {
+        var q = w / 4;
+        return [
+          mx(x0) + ' ' + my(cyTop) + ' m',
+          mx(x0 + q) + ' ' + my(y0) + ' l',
+          mx(x0 + 3 * q) + ' ' + my(y0) + ' l',
+          mx(x0 + w) + ' ' + my(cyTop) + ' l',
+          mx(x0 + 3 * q) + ' ' + my(y0 + h) + ' l',
+          mx(x0 + q) + ' ' + my(y0 + h) + ' l',
+          'h S'
+        ].join(' ');
+      }
+      if (shape === 'heart') {
+        var sx = w / 100, sy = h / 92;
+        var P = function (px, py) { return mx(x0 + px * sx) + ' ' + my(y0 + py * sy); };
+        return [
+          P(50, 92) + ' m',
+          P(20, 70) + ' ' + P(0, 50) + ' ' + P(0, 28) + ' c',
+          P(0, 12) + ' ' + P(12, 0) + ' ' + P(27, 0) + ' c',
+          P(38, 0) + ' ' + P(46, 6) + ' ' + P(50, 16) + ' c',
+          P(54, 6) + ' ' + P(62, 0) + ' ' + P(73, 0) + ' c',
+          P(88, 0) + ' ' + P(100, 12) + ' ' + P(100, 28) + ' c',
+          P(100, 50) + ' ' + P(80, 70) + ' ' + P(50, 92) + ' c',
+          'S'
+        ].join('\n');
+      }
+      return circleCmd(cx, cyTop, wMm / 2);
+    }
+
     function bullseyeCross(x, yTop) {
       return [
         mx(x - 3) + ' ' + my(yTop) + ' m ' + mx(x + 3) + ' ' + my(yTop) + ' l S',
@@ -127,11 +189,12 @@
           var col = idx % cols, row = Math.floor(idx / cols);
           var cx = 13 + wMm / 2 + col * (wMm + 5);
           var cy = 22 + wMm / 2 + row * (wMm + 5);
+          var ckShape = doc.cookies.shape || 'circle';
           cmds.push('0.05 0.48 0.35 RG 0.9 w');
-          cmds.push(circleCmd(cx, cy, wMm / 2));
+          cmds.push(shapeOutlineCmd(ckShape, cx, cy, wMm));
           if (marginMm > 0 && wMm - 2 * marginMm > 10) {
             cmds.push('[2 2] 0 d 0.55 0.62 0.59 RG 0.5 w');
-            cmds.push(circleCmd(cx, cy, (wMm - 2 * marginMm) / 2));
+            cmds.push(shapeOutlineCmd(ckShape, cx, cy, wMm - 2 * marginMm));
             cmds.push('[] 0 d');
           }
           var hasCookieTxt = !!((it.l1 && String(it.l1).trim()) || (it.l2 && String(it.l2).trim()));
@@ -156,11 +219,13 @@
 
     // 3. 1:1 Tiled Cake Top Pages (with 10 mm overlap & bullseye registration crosshairs)
     if (doc.includeCake && doc.cake) {
+      var cakeShape = doc.cake.shape || 'circle';
       var diamMm = Math.max(100, Math.min(360, (Number(doc.cake.d) || 20) * 10));
+      var cakeBox = GEO.outlineSize ? GEO.outlineSize(cakeShape, diamMm) : { w: diamMm, h: diamMm };
       var printW = pageWmm - 26.0, printH = pageHmm - 40.0, ov = 10.0;
       var stepX = printW - ov, stepY = printH - ov;
-      var nx = diamMm <= printW ? 1 : Math.max(1, Math.ceil((diamMm - ov) / stepX));
-      var ny = diamMm <= printH ? 1 : Math.max(1, Math.ceil((diamMm - ov) / stepY));
+      var nx = cakeBox.w <= printW ? 1 : Math.max(1, Math.ceil((cakeBox.w - ov) / stepX));
+      var ny = cakeBox.h <= printH ? 1 : Math.max(1, Math.ceil((cakeBox.h - ov) / stepY));
       var rCake = diamMm / 2;
 
       for (var ty = 0; ty < ny; ty++) {
@@ -168,23 +233,25 @@
           var tcx = 13 + printW / 2 + ((nx - 1) / 2 - tx) * stepX;
           var tcy = 19 + printH / 2 + ((ny - 1) / 2 - ty) * stepY;
           var tCmds = [
-            textCmd(13, 13, 10, '1:1 Cake Top O ' + diamMm.toFixed(0) + ' mm | Tile ' + (tx + 1) + 'x' + (ty + 1) + ' (' + nx + 'x' + ny + ', 10 mm overlap)'),
+            textCmd(13, 13, 10, '1:1 Cake Top (' + cakeShape + ') ' + diamMm.toFixed(0) + ' mm | Tile ' + (tx + 1) + 'x' + (ty + 1) + ' (' + nx + 'x' + ny + ', 10 mm overlap)'),
             'q',
             mx(13) + ' ' + my(19 + printH) + ' ' + mx(printW) + ' ' + mx(printH) + ' re W n',
             '0.05 0.48 0.35 RG 1.1 w',
-            circleCmd(tcx, tcy, rCake)
+            shapeOutlineCmd(cakeShape, tcx, tcy, diamMm)
           ];
-          var topRad = rCake * ((Number(doc.cake.topR) || 85) / 100);
+          var topRad = Math.min(cakeBox.w, cakeBox.h) / 2 * ((Number(doc.cake.topR) || 85) / 100);
           tCmds.push('[3 2] 0 d 0.60 0.47 0.15 RG 0.55 w');
-          tCmds.push(circleCmd(tcx, tcy, topRad));
+          tCmds.push(shapeOutlineCmd(cakeShape, tcx, tcy, diamMm * ((Number(doc.cake.topR) || 85) / 100)));
           tCmds.push('[] 0 d');
 
           var slices = Number(doc.cake.slices) || 0;
           if (slices >= 2) {
             tCmds.push('0.45 0.52 0.49 RG 0.45 w');
+            var rotRad = ((Number(doc.cake.sliceRot) || 0) - 90) * Math.PI / 180;
             for (var s = 0; s < slices; s++) {
-              var ang = (Math.PI * 2 * s) / slices - Math.PI / 2;
-              tCmds.push(mx(tcx) + ' ' + my(tcy) + ' m ' + mx(tcx + rCake * Math.cos(ang)) + ' ' + my(tcy + rCake * Math.sin(ang)) + ' l S');
+              var ang = rotRad + (Math.PI * 2 * s) / slices;
+              var rayR = GEO.shapeRayRadius ? GEO.shapeRayRadius(cakeShape, diamMm, ang) : rCake;
+              tCmds.push(mx(tcx) + ' ' + my(tcy) + ' m ' + mx(tcx + rayR * Math.cos(ang)) + ' ' + my(tcy + rayR * Math.sin(ang)) + ' l S');
             }
           }
           if (doc.cake.stamp && doc.cake.stamp !== 'none') {

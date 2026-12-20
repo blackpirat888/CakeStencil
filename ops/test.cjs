@@ -592,3 +592,40 @@ test('hybrid · localized semi-transparent placeholders & 12 vector pastry pictu
     assert.ok(idxHtml.includes(attr), 'index.html has ' + attr);
   });
 });
+
+test('hybrid · live ghost cookie shape preview renders semi-transparent sample SVG for all 6 cutter shapes', () => {
+  G.SHAPE_IDS.forEach(shape => {
+    const svg = SHEETS.cookie({ l1: 'Olivia', l2: '' }, {
+      shape, sizeMm: 75, marginMm: 3, fontId: 'script', fontMm: 7, cx: 45, cy: 45, guides: true, ghost: true
+    });
+    assert.ok(svg.includes('<path d="M'), 'outline path rendered for ' + shape);
+    assert.ok(svg.includes('fill-opacity="0.28"'), 'ghost sample opacity rendered for ' + shape);
+    assert.ok(svg.includes('Olivia'));
+  });
+  assert.ok(read('app.js').includes("t('c.sampleHint')"), 'app.js renders live ghost cookie SVG when list is empty');
+});
+
+test('hybrid · 4 cake & pie shapes (circle, heart, square, rect) & 4..16 slice rays clip to exact boundary in SVG & 1:1 PDF', () => {
+  assert.deepEqual(G.CAKE_SHAPE_IDS, ['circle', 'heart', 'square', 'rect']);
+  near(G.shapeRayRadius('square', 200, 0), 100, 1e-6);
+  near(G.shapeRayRadius('square', 200, Math.PI / 4), 100 * Math.SQRT2, 1e-6);
+  near(G.shapeRayRadius('rect', 200, Math.PI / 2), 72, 1e-6);
+  const cleftR = G.shapeRayRadius('heart', 200, -Math.PI / 2);
+  assert.ok(cleftR > 45 && cleftR < 70, 'Heart top cleft ray terminates at cleft, got ' + cleftR);
+
+  for (const shp of G.CAKE_SHAPE_IDS) {
+    const svg = SHEETS.cakeTop({
+      shape: shp, diameterMm: 240, fontId: 'serif', slices: 12, rings: 2,
+      center: { text: 'Happy Pie', size: 14, offset: 0 }
+    }, 130, 130, 'sh_' + shp);
+    assert.ok(svg.includes('data-cake-shape="' + shp + '"'), 'cakeTop renders ' + shp);
+    assert.equal((svg.match(/<line /g) || []).length, 12, '12 slice lines for ' + shp);
+
+    const pdfBytes = PDF_DIRECT.generatePdfBytes({
+      paper: 'a4', includeCalib: false, includeCake: true,
+      cake: { shape: shp, d: 24, slices: 8, center: 'Test ' + shp }
+    });
+    const pdfStr = Buffer.from(pdfBytes).toString('latin1');
+    assert.ok(pdfStr.startsWith('%PDF-1.4') && pdfStr.includes('\\(' + shp + '\\)'), 'PDF supports ' + shp);
+  }
+});

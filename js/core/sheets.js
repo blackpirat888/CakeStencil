@@ -55,7 +55,7 @@
       }
     }
     if (hasText) {
-      var fa = fontAttrs(o.fontId);
+      var fa = fontAttrs(o.fontId) + (o.ghost ? ' fill-opacity="0.28"' : '');
       var lines = item.l2 ? [item.l1, item.l2] : [item.l1];
       lines.forEach(function (line, i) {
         var y = tcy + (i - (lines.length - 1) / 2) * fs * lh;
@@ -77,10 +77,19 @@
    */
   function cakeTop(c, cx, cy, idp) {
     idp = idp || 'ck';
-    var R = c.diameterMm / 2, s = '<g class="cs-cake">';
-    s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(R) + '" fill="none" stroke="' + CUT + '" stroke-width="0.4"/>';
+    var shp = c.shape || 'circle';
+    var R = c.diameterMm / 2, s = '<g class="cs-cake" data-cake-shape="' + esc(shp) + '">';
+    if (shp === 'circle') {
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(R) + '" fill="none" stroke="' + CUT + '" stroke-width="0.4"/>';
+    } else {
+      s += '<path d="' + GEO.shapePath(shp, cx, cy, c.diameterMm) + '" fill="none" stroke="' + CUT + '" stroke-width="0.4"/>';
+    }
     if (c.guides !== false) {
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(Math.max(0, R - 5)) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>';
+      if (shp === 'circle') {
+        s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(Math.max(0, R - 5)) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>';
+      } else if (c.diameterMm > 14) {
+        s += '<path d="' + GEO.shapePath(shp, cx, cy, c.diameterMm - 10) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>';
+      }
       s += '<path d="M' + f(cx - 2) + ',' + f(cy) + 'H' + f(cx + 2) + 'M' + f(cx) + ',' + f(cy - 2) + 'V' + f(cy + 2) + '" stroke="' + GUIDE + '" stroke-width="0.25"/>';
     }
     var n = +c.slices || 0;
@@ -88,19 +97,27 @@
       var rot = ((+c.sliceRotation || 0) - 90) * Math.PI / 180, inner = Math.min(R * 0.12, 8);
       for (var i = 0; i < n; i++) {
         var a = rot + (i / n) * Math.PI * 2;
-        s += '<line x1="' + f(cx + inner * Math.cos(a)) + '" y1="' + f(cy + inner * Math.sin(a)) + '" x2="' + f(cx + R * Math.cos(a)) + '" y2="' + f(cy + R * Math.sin(a)) +
+        var edgeR = GEO.shapeRayRadius ? GEO.shapeRayRadius(shp, c.diameterMm, a) : R;
+        s += '<line x1="' + f(cx + inner * Math.cos(a)) + '" y1="' + f(cy + inner * Math.sin(a)) + '" x2="' + f(cx + edgeR * Math.cos(a)) + '" y2="' + f(cy + edgeR * Math.sin(a)) +
           '" stroke="' + GUIDE + '" stroke-width="0.3" stroke-dasharray="2 1.4"/>';
       }
     }
     var rings = +c.rings || 0;
     for (var k = 1; k <= rings; k++) {
-      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(R * k / (rings + 1)) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.25" stroke-dasharray="0.8 1.2"/>';
+      var frac = k / (rings + 1);
+      if (shp === 'circle') {
+        s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(R * frac) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.25" stroke-dasharray="0.8 1.2"/>';
+      } else {
+        s += '<path d="' + GEO.shapePath(shp, cx, cy, c.diameterMm * frac) + '" fill="none" stroke="' + GUIDE + '" stroke-width="0.25" stroke-dasharray="0.8 1.2"/>';
+      }
     }
     var m = c.markers || {};
     if (+m.count > 0) {
-      var mr = R * (+m.radius || 80) / 100, ms = +m.size || 3;
+      var ms = +m.size || 3;
       for (var j = 0; j < m.count; j++) {
         var b = -Math.PI / 2 + (j / m.count) * Math.PI * 2 + ((+c.sliceRotation || 0) * Math.PI / 180);
+        var bEdge = GEO.shapeRayRadius ? GEO.shapeRayRadius(shp, c.diameterMm, b) : R;
+        var mr = bEdge * (+m.radius || 80) / 100;
         var mx = cx + mr * Math.cos(b), my = cy + mr * Math.sin(b);
         s += '<circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + f(ms) + '" fill="none" stroke="' + CUT + '" stroke-width="0.3"/>' +
           '<path d="M' + f(mx - ms * 0.6) + ',' + f(my) + 'H' + f(mx + ms * 0.6) + 'M' + f(mx) + ',' + f(my - ms * 0.6) + 'V' + f(my + ms * 0.6) + '" stroke="' + CUT + '" stroke-width="0.25"/>';
@@ -126,10 +143,11 @@
         s += '<text x="' + f(cx) + '" y="' + f(y) + '" ' + fa + ' font-size="' + f(fs) + '" text-anchor="middle" dominant-baseline="central" fill="' + INK + '">' + esc(line.trim()) + '</text>';
       });
     }
+    var arcBaseR = Math.min(R, (GEO.outlineSize(shp, c.diameterMm).h) / 2);
     ['top', 'bottom'].forEach(function (side) {
       var t = c[side];
       if (!t || !t.text) return;
-      var fs2 = +t.size || 8, outer = R * (+t.radius || 85) / 100;
+      var fs2 = +t.size || 8, outer = arcBaseR * (+t.radius || 85) / 100;
       var r = side === 'top' ? Math.max(1, outer - 0.72 * fs2) : outer;
       var id = idp + '-' + side;
       s += '<g transform="rotate(' + f(+t.rotation || 0) + ' ' + f(cx) + ' ' + f(cy) + ')">' +
@@ -215,10 +233,10 @@
       ck._grid = grid; ck._os = os; ck._numH = numH;
     }
     // cake layout
-    var cake = doc.cake, cakeLayout = null;
+    var cake = doc.cake, cakeLayout = null, cakeOs = null;
     if (inc.cake && cake && cake.diameterMm) {
-      var D = cake.diameterMm;
-      cakeLayout = (D <= P.w && D <= P.h - 6) ? null : GEO.tileLayout(D, D, P.w, P.h - 6, GEO.OVERLAP);
+      cakeOs = GEO.outlineSize(cake.shape || 'circle', cake.diameterMm);
+      cakeLayout = (cakeOs.w <= P.w && cakeOs.h <= P.h - 6) ? null : GEO.tileLayout(cakeOs.w, cakeOs.h, P.w, P.h - 6, GEO.OVERLAP);
     }
     // lambeth layout
     var strip = null, stripPieces = null, stripCols = 1;
@@ -286,7 +304,7 @@
 
     // 3. cake sheets
     if (inc.cake && cake && cake.diameterMm) {
-      var Dm = cake.diameterMm;
+      var Dm = cake.diameterMm, cW = cakeOs.w, cH = cakeOs.h;
       if (!cakeLayout) {
         pages.push({ kind: 'cake', title: t('sheet.cake'), build: function (idx, total) {
           var cx = P.pageW / 2, cy = m + 4 + (P.h - 6) / 2;
@@ -294,12 +312,12 @@
           return pageOpen(P) + uiText(m, m + 2, 2.6, t('sheet.cake') + ' · Ø ' + f(Dm / 10) + ' cm', ' fill="' + GUIDE + '"') + mirrorWrap(inner, cx, doc.mirror) + footer(P, idx, total, t) + '</svg>';
         } });
       } else {
-        var marks = GEO.registrationMarks(cakeLayout, Dm, Dm);
+        var marks = GEO.registrationMarks(cakeLayout, cW, cH);
         cakeLayout.tiles.forEach(function (tile, ti) {
           pages.push({ kind: 'cake', title: t('sheet.cake') + ' ' + tile.label, build: function (idx, total) {
             var id = IDP + 'tile' + idx, ox = m, oy = m + 4;
-            var content = cakeTop(cake, Dm / 2, Dm / 2, IDP + 'ckt' + idx);
-            content = mirrorWrap(content, Dm / 2, doc.mirror);
+            var content = cakeTop(cake, cW / 2, cH / 2, IDP + 'ckt' + idx);
+            content = mirrorWrap(content, cW / 2, doc.mirror);
             marks.forEach(function (mk) { content += cross(mk.x, mk.y, 4); });
             var s = pageOpen(P);
             s += '<defs><clipPath id="' + id + '"><rect x="' + f(tile.x) + '" y="' + f(tile.y) + '" width="' + f(tile.w) + '" height="' + f(tile.h) + '"/></clipPath></defs>';

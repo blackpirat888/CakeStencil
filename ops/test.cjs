@@ -613,6 +613,16 @@ test('hybrid · 4 cake & pie shapes (circle, heart, square, rect) & 4..16 slice 
   const cleftR = G.shapeRayRadius('heart', 200, -Math.PI / 2);
   assert.ok(cleftR > 45 && cleftR < 70, 'Heart top cleft ray terminates at cleft, got ' + cleftR);
 
+  for (const flatShp of ['square', 'rect']) {
+    const flatSvg = SHEETS.cakeTop({
+      shape: flatShp, diameterMm: 240, fontId: 'script',
+      top: { text: 'Olivia', size: 9, radius: 85 },
+      bottom: { text: '02.14.2027', size: 9, radius: 85 },
+      center: { text: 'Happy Birthday', size: 14, offset: 0 }
+    }, 130, 130, 'flat_' + flatShp);
+    assert.ok(!flatSvg.includes('<textPath'), flatShp + ' uses straight horizontal lines instead of curved <textPath>');
+    assert.ok(flatSvg.includes('Olivia') && flatSvg.includes('02.14.2027'), flatShp + ' renders straight top & bottom lines');
+  }
   for (const shp of G.CAKE_SHAPE_IDS) {
     const svg = SHEETS.cakeTop({
       shape: shp, diameterMm: 240, fontId: 'serif', slices: 12, rings: 2,

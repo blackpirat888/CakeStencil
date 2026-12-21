@@ -17,13 +17,17 @@
   <a href="#legal-privacy-policy--terms-of-use-en--ru"><img src="https://img.shields.io/badge/LEGAL-PRIVACY_%26_TERMS-243D33?style=for-the-badge&labelColor=111615" alt="Privacy Policy & Terms of Use" /></a>
 </p>
 
+<p>
+  🌐 <b>Web Studio in 7 Languages:</b> <a href="https://blackpirat888.github.io/CakeStencil/">English</a> · <a href="https://blackpirat888.github.io/CakeStencil/ru/">Русский</a> · <a href="https://blackpirat888.github.io/CakeStencil/de/">Deutsch</a> · <a href="https://blackpirat888.github.io/CakeStencil/es/">Español</a> · <a href="https://blackpirat888.github.io/CakeStencil/zh/">简体中文</a> · <a href="https://blackpirat888.github.io/CakeStencil/ja/">日本語</a> · <a href="https://blackpirat888.github.io/CakeStencil/ko/">한국어</a>
+</p>
+
 ---
 
 ### Ecosystem & Store Links
 
 | Product | Platform | Status | Direct Link |
 | :--- | :--- | :--- | :--- |
-| **CakeStencil Web Studio** | Desktop & Mobile Browser (`EN` / `RU`) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/CakeStencil/](https://blackpirat888.github.io/CakeStencil/) |
+| **CakeStencil Web Studio** | Desktop & Mobile Browser (`7` UI Languages) | 🟢 **Live (`$0` Free)** | [EN](https://blackpirat888.github.io/CakeStencil/) · [RU](https://blackpirat888.github.io/CakeStencil/ru/) · [DE](https://blackpirat888.github.io/CakeStencil/de/) · [ES](https://blackpirat888.github.io/CakeStencil/es/) · [中文](https://blackpirat888.github.io/CakeStencil/zh/) · [日本語](https://blackpirat888.github.io/CakeStencil/ja/) · [한국어](https://blackpirat888.github.io/CakeStencil/ko/) |
 | **Pan & Frosting Reference Guide** | Browser Reference (`16–26 cm`, Square, Bento) | 🟢 **Live (`$0` Free)** | [https://blackpirat888.github.io/CakeStencil/pan-batch-guide/](https://blackpirat888.github.io/CakeStencil/pan-batch-guide/) |
 | **Cake & Cookie Stencil Pro** *(Android)* | Android (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(Closed Beta — live status at `/CakeStencil/get/`)* | [Release Status (`/CakeStencil/get/`)](https://blackpirat888.github.io/CakeStencil/get/) |
 | **Cake & Cookie Stencil Pro** *(iOS)* | iPhone & iPad (`app.colibrilabs.cakestencil`) | 🟡 **Pre-Release** *(In Review · Apple ID `6849786236` — live status at `/CakeStencil/get/`)* | [Release Status (`/CakeStencil/get/`)](https://blackpirat888.github.io/CakeStencil/get/) |

@@ -1,10 +1,10 @@
 # CakeStencil Web Studio
 
-> Free browser studio (EN/RU) for home bakers and cookie decorators by Colibri Labs. It lays out named cookie batches (1–60 names) with a Widest Name Guard, designs cake and bento tops (10–36 cm) with curved arc lettering, converts logos to outlines offline, builds a Lambeth side-tier paper wrap strip (length π·D), scales recipes for 1–6 pans by batter volume or frosting coating area, prints true 1:1 stencils on A4 / US Letter and creates a serverless client approval link with a SHA-256 revision code. No sign-up, no server, works offline.
+> Free 7-language browser studio (EN / RU / DE / ES / ZH / JA / KO) for home bakers and cookie decorators by Colibri Labs. It lays out named cookie batches (1–60 names) with a Widest Name Guard, designs cake and bento tops (10–36 cm) with curved arc lettering, converts logos to outlines offline, builds a Lambeth side-tier paper wrap strip (length π·D), scales recipes for 1–6 pans by batter volume or frosting coating area, prints true 1:1 stencils on A4 / US Letter and creates a serverless client approval link with a SHA-256 revision code. No sign-up, no server, works offline.
 
 ## Pages
 
-- [Web studio](https://blackpirat888.github.io/CakeStencil/): four tools in one page — cookie batch, cake top & Lambeth strip, batch calculator, 1:1 print & #proof approval link.
+- [Web studio (EN)](https://blackpirat888.github.io/CakeStencil/) · [RU](https://blackpirat888.github.io/CakeStencil/ru/) · [DE](https://blackpirat888.github.io/CakeStencil/de/) · [ES](https://blackpirat888.github.io/CakeStencil/es/) · [中文](https://blackpirat888.github.io/CakeStencil/zh/) · [日本語](https://blackpirat888.github.io/CakeStencil/ja/) · [한국어](https://blackpirat888.github.io/CakeStencil/ko/): four tools in one page — cookie batch, cake top & Lambeth strip, batch calculator, 1:1 print & #proof approval link.
 - [Pan batch guide](https://blackpirat888.github.io/CakeStencil/pan-batch-guide/): reference tables for round pans 16/18/20/22/24/26 cm, square and sheet pans, bento 10 cm; cream cheese and ganache for a leveling coat; FAQ.
 - [Privacy policy & terms](https://blackpirat888.github.io/CakeStencil/legal/): covers the web studio and the mobile app Cake & Cookie Stencil Pro (app.colibrilabs.cakestencil).
 

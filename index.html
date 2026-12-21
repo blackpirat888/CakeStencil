@@ -1,32 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" data-title-key="page.title.studio" data-theme="dark">
+<html lang="en" data-static-lang="en" data-title-key="page.title.studio" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CakeStencil Web Studio — 1:1 Cookie &amp; Cake Stencils Online</title>
-<meta name="description" content="Free offline browser studio for bakers: named cookie batches with Widest Name Guard, curved cake lettering, Lambeth side-wrap strips, multi-pan recipe &amp; frosting scaler, true 1:1 A4/Letter PDF printing, and serverless #proof client approval.">
+<meta name="description" content="Named cookie batches with a widest-name check, curved cake lettering, a paper Lambeth side wrap, recipe scaling for a whole batch of pans and a no-server approval link for your client. Everything runs on your computer.">
 <link rel="canonical" href="https://blackpirat888.github.io/CakeStencil/">
-<link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/?lang=en">
-<link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/?lang=ru">
+<link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/">
+<link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/">
+<link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/">
+<link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/">
+<link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/">
+<link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/">
+<link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/">
 <link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/">
 <meta name="theme-color" content="#070C0A" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F4F8F6" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CakeStencil Web Studio">
-<meta property="og:title" content="CakeStencil Web Studio — True-Size 1:1 Cookie &amp; Cake Stencils">
-<meta property="og:description" content="Named cookie batches, curved cake arcs, Lambeth wrap strips, multi-pan scaling, and serverless #proof client sign-off. Free in your browser.">
+<meta property="og:title" content="CakeStencil Web Studio — 1:1 Cookie &amp; Cake Stencils Online">
+<meta property="og:description" content="Named cookie batches with a widest-name check, curved cake lettering, a paper Lambeth side wrap, recipe scaling for a whole batch of pans and a no-server approval link for your client. Everything runs on your computer.">
 <meta property="og:url" content="https://blackpirat888.github.io/CakeStencil/">
 <meta property="og:image" content="https://blackpirat888.github.io/CakeStencil/assets/img/og-cover.png">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
 <link rel="stylesheet" href="./styles.css">
 <style>
-html[lang="ru"] .cl-en, html:not([lang="ru"]) .cl-ru, body.lang-ru .cl-en { display: none !important; }
-body.lang-ru .cl-ru { display: inline !important; }
-body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important; }
 .cl-hub-pill {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 12px; border-radius: 999px;
@@ -82,7 +83,7 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
       "applicationCategory": "DesignApplication",
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Requires JavaScript. Works offline from a local copy.",
-      "inLanguage": ["en", "ru"],
+      "inLanguage": "en",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "description": "Free browser studio for home bakers: named cookie batches with a widest-name check, curved cake lettering, Lambeth side-wrap strip, batch pan scaling by volume and coating area, 1:1 stencil printing on A4/Letter and a serverless client approval link with a SHA-256 revision code.",
@@ -131,12 +132,17 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
     <a href="./legal/index.html" data-i18n="nav.legal">Privacy</a>
   </nav>
   <div class="top-actions">
-    <a class="cl-hub-pill" href="https://blackpirat888.github.io/" target="_blank" rel="noopener"><span class="cl-en">All Colibri Tools · 8 ↗</span><span class="cl-ru">Все проекты · 8 ↗</span></a>
-    <div class="seg seg-sm" role="group" aria-label="Language">
-      <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang-btn="ru" aria-pressed="false">RU</button>
-    </div>
-    <button type="button" class="icon-btn" id="theme-toggle" data-i18n-attr="aria-label:ui.theme;title:ui.theme" aria-label="Theme">
+    <a class="cl-hub-pill" href="https://blackpirat888.github.io/" data-hub-link data-i18n="hub.pill">All Apps ↗</a>
+    <nav class="seg seg-sm" aria-label="Language">
+      <a href="https://blackpirat888.github.io/CakeStencil/" data-lang-btn="en" hreflang="en" lang="en" aria-current="page">EN</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ru/" data-lang-btn="ru" hreflang="ru" lang="ru">RU</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/de/" data-lang-btn="de" hreflang="de" lang="de">DE</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/es/" data-lang-btn="es" hreflang="es" lang="es">ES</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/zh/" data-lang-btn="zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ja/" data-lang-btn="ja" hreflang="ja" lang="ja">日本語</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ko/" data-lang-btn="ko" hreflang="ko" lang="ko">한국어</a>
+    </nav>
+    <button type="button" class="icon-btn" id="theme-toggle" data-i18n-attr="aria-label:ui.theme;title:ui.theme" aria-label="Theme" title="Theme">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
       <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sun"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
     </button>
@@ -182,11 +188,11 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
         <label class="check"><input type="checkbox" id="c-pair"><span data-i18n="c.pair">Pair mode: 2 names per cookie</span></label>
         <div class="field">
           <span class="label" data-i18n="c.shape">Cutter shape</span>
-          <div class="shape-grid" id="c-shape" role="radiogroup" data-i18n-attr="aria-label:c.shape"></div>
+          <div class="shape-grid" id="c-shape" role="radiogroup" data-i18n-attr="aria-label:c.shape" aria-label="Cutter shape"></div>
         </div>
         <details class="group" open>
           <summary data-i18n="c.stampTitle">Cookie picture / stamp</summary>
-          <div class="stamp-grid" id="c-stamp" role="radiogroup" data-i18n-attr="aria-label:c.stampTitle"></div>
+          <div class="stamp-grid" id="c-stamp" role="radiogroup" data-i18n-attr="aria-label:c.stampTitle" aria-label="Cookie picture / stamp"></div>
           <div class="grid2" id="c-stamp-opts" hidden style="margin-top:8px">
             <label class="mini"><span data-i18n="c.stampScale">Picture size, %</span><input type="range" id="c-stamp-scale" min="20" max="55" step="1"><output id="c-stamp-scale-v"></output></label>
             <label class="mini" id="c-qty-wrap" hidden><span data-i18n="c.qtyNoText">Cookie count (picture only)</span><input type="number" id="c-qty" min="1" max="60" step="1"></label>
@@ -196,7 +202,7 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
             <button type="button" class="btn btn-quiet" id="c-img-clear" hidden data-i18n="c.removeImg">Remove custom picture</button>
           </div>
           <div id="c-img-controls" class="img-controls" hidden>
-            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode">
+            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode" aria-label="Mode">
               <button type="button" data-cimg-mode="edges" aria-pressed="true" data-i18n="k.modeEdges">Outline (Sobel)</button>
               <button type="button" data-cimg-mode="fill" aria-pressed="false" data-i18n="k.modeFill">Silhouette (threshold)</button>
             </div>
@@ -240,12 +246,12 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
         <h2 data-i18n="k.title">Cake &amp; bento: top view</h2>
         <div class="field">
           <span class="label" data-i18n="k.shape">Cake or pie shape</span>
-          <div class="shape-grid" id="k-shape" role="radiogroup" data-i18n-attr="aria-label:k.shape"></div>
+          <div class="shape-grid" id="k-shape" role="radiogroup" data-i18n-attr="aria-label:k.shape" aria-label="Cake or pie shape"></div>
         </div>
         <div class="field">
           <div class="label-row"><label for="k-d" data-i18n="k.diameter">Size / diameter</label><span class="inline-inputs"><input type="number" id="k-d-num" min="10" max="36" step="0.5" aria-label="cm"><span class="unit" data-i18n="u.cm">cm</span></span></div>
           <input type="range" id="k-d" min="10" max="36" step="0.5">
-          <div class="chip-row" id="k-presets" data-i18n-attr="aria-label:k.presets">
+          <div class="chip-row" id="k-presets" data-i18n-attr="aria-label:k.presets" aria-label="Quick pick">
             <button type="button" class="chip" data-d="10" data-i18n="k.bento">Bento 10</button>
             <button type="button" class="chip" data-d="16">16</button><button type="button" class="chip" data-d="18">18</button>
             <button type="button" class="chip" data-d="20">20</button><button type="button" class="chip" data-d="24">24</button>
@@ -302,7 +308,7 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
         </details>
         <details class="group" open>
           <summary data-i18n="k.stampTitle">Built-in cake picture (1:1)</summary>
-          <div class="stamp-grid" id="k-stamp" role="radiogroup" data-i18n-attr="aria-label:k.stampTitle"></div>
+          <div class="stamp-grid" id="k-stamp" role="radiogroup" data-i18n-attr="aria-label:k.stampTitle" aria-label="Built-in cake picture (1:1)"></div>
           <div class="grid2" id="k-stamp-opts" hidden style="margin-top:8px">
             <label class="mini"><span data-i18n="k.stampSize">Picture size, mm</span><input type="range" id="k-stamp-size" min="10" max="140" step="1"><output id="k-stamp-size-v"></output></label>
             <label class="mini"><span data-i18n="k.stampOff">Picture vertical offset, mm</span><input type="range" id="k-stamp-off" min="-90" max="90" step="1"><output id="k-stamp-off-v"></output></label>
@@ -313,7 +319,7 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
           <p class="hint" data-i18n="k.imageHint">PNG, JPEG or SVG. Processed in your browser, never uploaded.</p>
           <label class="btn btn-ghost file-btn"><input type="file" id="k-img-file" accept="image/png,image/jpeg,image/svg+xml,.svg"><span data-i18n="k.upload">Upload a logo or drawing</span></label>
           <div id="k-img-controls" class="img-controls" hidden>
-            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode">
+            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode" aria-label="Mode">
               <button type="button" data-img-mode="edges" aria-pressed="true" data-i18n="k.modeEdges">Outline (Sobel)</button>
               <button type="button" data-img-mode="fill" aria-pressed="false" data-i18n="k.modeFill">Silhouette (threshold)</button>
             </div>
@@ -369,11 +375,11 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
       <div class="batch-head">
         <h2 data-i18n="b.title">Batch pan scaling</h2>
         <div class="batch-switches">
-          <div class="seg" role="group" data-i18n-attr="aria-label:b.mode">
+          <div class="seg" role="group" data-i18n-attr="aria-label:b.mode" aria-label="Scaling basis">
             <button type="button" data-bmode="volume" aria-pressed="true" data-i18n="b.modeVol">By batter or mousse volume</button>
             <button type="button" data-bmode="surface" aria-pressed="false" data-i18n="b.modeSurf">By buttercream or ganache coating area</button>
           </div>
-          <div class="seg seg-sm" role="group" data-i18n-attr="aria-label:b.units">
+          <div class="seg seg-sm" role="group" data-i18n-attr="aria-label:b.units" aria-label="Units">
             <button type="button" data-bunit="cm" aria-pressed="true">cm</button>
             <button type="button" data-bunit="in" aria-pressed="false">in</button>
           </div>
@@ -425,7 +431,7 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
         <h2 data-i18n="p.title">1:1 print sheets (A4 / US Letter)</h2>
         <div class="field">
           <span class="label" data-i18n="p.paper">Paper size</span>
-          <div class="seg" role="group" data-i18n-attr="aria-label:p.paper">
+          <div class="seg" role="group" data-i18n-attr="aria-label:p.paper" aria-label="Paper size">
             <button type="button" data-paper="a4" aria-pressed="true">A4</button>
             <button type="button" data-paper="letter" aria-pressed="false">US Letter</button>
           </div>
@@ -440,8 +446,8 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
         </fieldset>
         <label class="check"><input type="checkbox" id="p-mirror"><span data-i18n="p.mirror">Mirror print (sugar &amp; wafer paper)</span></label>
         <label class="check"><input type="checkbox" id="p-numbering"><span data-i18n="p.numbering">Item numbers</span></label>
-        <div class="field"><label for="p-order" data-i18n="p.order">Order name</label><input type="text" id="p-order" maxlength="80" data-i18n-attr="placeholder:p.orderPh"></div>
-        <div class="field"><label for="p-customer" data-i18n="p.customer">Client</label><input type="text" id="p-customer" maxlength="60" data-i18n-attr="placeholder:p.customerPh"></div>
+        <div class="field"><label for="p-order" data-i18n="p.order">Order name</label><input type="text" id="p-order" maxlength="80" data-i18n-attr="placeholder:p.orderPh" placeholder="Anna &amp; Ivan wedding, Feb 14"></div>
+        <div class="field"><label for="p-customer" data-i18n="p.customer">Client</label><input type="text" id="p-customer" maxlength="60" data-i18n-attr="placeholder:p.customerPh" placeholder="Client name"></div>
         <button type="button" class="btn btn-gold btn-wide" id="p-print" data-i18n="p.print">Print / Save as PDF</button>
         <button type="button" class="btn btn-quiet btn-wide" id="p-pdf-direct" data-i18n="p.pdfDirect" style="margin-top:8px;">Download 1:1 Vector PDF (.pdf)</button>
         <p class="hint" data-i18n="p.printHint">In the print dialog choose 100% / “Actual size” and turn off “Fit to page”. For a PDF choose “Save as PDF”.</p>
@@ -458,12 +464,12 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
       <div class="proof-grid">
         <div>
           <span class="label" data-i18n="q.kind">What to approve</span>
-          <div class="seg" role="group" data-i18n-attr="aria-label:q.kind">
+          <div class="seg" role="group" data-i18n-attr="aria-label:q.kind" aria-label="What to approve">
             <button type="button" data-qkind="cookies" aria-pressed="true" data-i18n="q.kCookies">Cookies</button>
             <button type="button" data-qkind="cake" aria-pressed="false" data-i18n="q.kCake">Cake lettering</button>
             <button type="button" data-qkind="both" aria-pressed="false" data-i18n="q.kBoth">Cookies &amp; cake</button>
           </div>
-          <div class="field"><label for="q-maker" data-i18n="q.maker">Baker (signature)</label><input type="text" id="q-maker" maxlength="60" data-i18n-attr="placeholder:q.makerPh"></div>
+          <div class="field"><label for="q-maker" data-i18n="q.maker">Baker (signature)</label><input type="text" id="q-maker" maxlength="60" data-i18n-attr="placeholder:q.makerPh" placeholder="e.g. “Olga’s Gingerbread Studio”"></div>
           <div class="btn-row">
             <button type="button" class="btn btn-gold" id="q-copy" data-i18n="q.copy">Copy the approval link for your client</button>
           </div>
@@ -517,44 +523,32 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
   <aside class="cl-eco" aria-label="Colibri Labs Ecosystem">
   <div class="cl-eco-top">
     <div>
-      <span class="cl-eco-kicker">
-        <span class="cl-en">COLIBRI LABS · 100% OFFLINE-FIRST ECOSYSTEM</span>
-        <span class="cl-ru">COLIBRI LABS · ЭКОСИСТЕМА АВТОНОМНЫХ УТИЛИТ</span>
-      </span>
-      <h2 class="cl-eco-title">
-        <span class="cl-en">Explore Other Privacy-First Tools by Colibri Labs</span>
-        <span class="cl-ru">Другие офлайн-инструменты студии Colibri Labs</span>
-      </h2>
+      <span class="cl-eco-kicker" data-i18n="eco.kicker">COLIBRI LABS · 100% OFFLINE-FIRST ECOSYSTEM</span>
+      <h2 class="cl-eco-title" data-i18n="eco.title">Explore Other Privacy-First Tools by Colibri Labs</h2>
     </div>
-    <a class="cl-eco-cta" href="https://blackpirat888.github.io/" target="_blank" rel="noopener">
-      <span class="cl-en">All 8 Colibri Labs Projects →</span>
-      <span class="cl-ru">Все 8 проектов Colibri Labs →</span>
-    </a>
+    <a class="cl-eco-cta" href="https://blackpirat888.github.io/" data-hub-link data-i18n="eco.cta">Explore All Colibri Labs Apps →</a>
   </div>
   <div class="cl-eco-grid">
-    <a class="cl-eco-card" href="https://blackpirat888.github.io/StencilScale/" target="_blank" rel="noopener">
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/StencilScale/">
       <div>
         <strong>StencilScale 1:1</strong>
-        <span class="cl-en">True 1:1 stencils, 10s printer kx/ky calibration &amp; tiled PDF up to 6×6 sheets.</span>
-        <span class="cl-ru">Трафареты и лекала 1:1, калибровка принтера за 10 с и сшивка до 6×6 листов.</span>
+        <span data-i18n="eco.c1.d">True 1:1 stencils, 10s printer kx/ky calibration &amp; tiled PDF up to 6×6 sheets.</span>
       </div>
-      <b class="cl-eco-tag"><span class="cl-en">Live on App Store ↗</span><span class="cl-ru">В App Store ↗</span></b>
+      <b class="cl-eco-tag" data-i18n="eco.c1.t">Live on App Store ↗</b>
     </a>
-    <a class="cl-eco-card" href="https://blackpirat888.github.io/ProofRoster/" target="_blank" rel="noopener">
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/ProofRoster/">
       <div>
-        <strong>ProofRoster · Тираж v2.0</strong>
-        <span class="cl-en">Free roster preflight &amp; serverless #proof sign-off across 10 garment &amp; plaque templates.</span>
-        <span class="cl-ru">Бесплатная проверка списков и #-согласование для 10 видов формы, мерча и спецодежды.</span>
+        <strong>ProofRoster v2.0</strong>
+        <span data-i18n="eco.c2.d">Free roster preflight &amp; serverless #proof sign-off across 10 garment &amp; plaque templates.</span>
       </div>
-      <b class="cl-eco-tag"><span class="cl-en">Free Web App ($0) ↗</span><span class="cl-ru">Веб-сервис ($0) ↗</span></b>
+      <b class="cl-eco-tag" data-i18n="eco.c2.t">Free Web App ($0) ↗</b>
     </a>
-    <a class="cl-eco-card" href="https://blackpirat888.github.io/Lant/" target="_blank" rel="noopener">
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/Lant/">
       <div>
         <strong>Lant</strong>
-        <span class="cl-en">Calm offline organizer for subscriptions, document expiry dates &amp; receipt checklists.</span>
-        <span class="cl-ru">Спокойный офлайн-органайзер подписок, сроков документов и смет без привязки банка.</span>
+        <span data-i18n="eco.c3.d">Calm offline organizer for subscriptions, document expiry dates &amp; receipt checklists.</span>
       </div>
-      <b class="cl-eco-tag"><span class="cl-en">Google Play &amp; iOS ↗</span><span class="cl-ru">Google Play и iOS ↗</span></b>
+      <b class="cl-eco-tag" data-i18n="eco.c3.t">Google Play &amp; iOS ↗</b>
     </a>
   </div>
 </aside>
@@ -571,8 +565,8 @@ body.lang-ru div.cl-ru, body.lang-ru span.cl-ru-blk { display: block !important;
       <h4 data-i18n="f.tools">Tools</h4>
       <ul>
         <li><a href="./pan-batch-guide/index.html" data-i18n="f.guide">Pan conversion tables</a></li>
-        <li><a href="https://blackpirat888.github.io/pan-size/" data-i18n="f.pansize">Pan size calculator</a></li>
-        <li><a href="https://blackpirat888.github.io/" data-i18n="f.portal">Colibri Labs portal</a></li>
+        <li><a href="https://blackpirat888.github.io/pan-size/" data-pansize-link data-i18n="f.pansize">Pan size calculator</a></li>
+        <li><a href="https://blackpirat888.github.io/" data-hub-link data-i18n="f.portal">Colibri Labs portal</a></li>
         <li><a href="./legal/index.html" data-i18n="f.legal">Privacy &amp; terms</a></li>
       </ul>
     </div>

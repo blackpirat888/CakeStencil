@@ -44,8 +44,21 @@ function currentBase() {
 }
 
 function sitemap(cfg) {
-  const urls = cfg.SITEMAP.map(p => `  <url>\n    <loc>${cfg.BASE_URL}${p.path}</loc>\n    <lastmod>${cfg.LASTMOD}</lastmod>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n` +
-    `    <xhtml:link rel="alternate" hreflang="en" href="${cfg.BASE_URL}${p.path}?lang=en"/>\n    <xhtml:link rel="alternate" hreflang="ru" href="${cfg.BASE_URL}${p.path}?lang=ru"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${cfg.BASE_URL}${p.path}"/>\n  </url>`).join('\n');
+  const studioLangs = [
+    ['en', '/'], ['ru', '/ru/'], ['de', '/de/'], ['es', '/es/'],
+    ['zh-Hans', '/zh/'], ['ja', '/ja/'], ['ko', '/ko/']
+  ];
+  const studioAlts = studioLangs.map(([hl, p]) => `    <xhtml:link rel="alternate" hreflang="${hl}" href="${cfg.BASE_URL}${p}"/>`).join('\n')
+    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${cfg.BASE_URL}/"/>`;
+  const urls = cfg.SITEMAP.map(p => {
+    const alts = p.studioCluster
+      ? studioAlts
+      : studioLangs.map(([hl]) => {
+          const q = hl === 'zh-Hans' ? 'zh' : hl;
+          return `    <xhtml:link rel="alternate" hreflang="${hl}" href="${cfg.BASE_URL}${p.path}?lang=${q}"/>`;
+        }).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${cfg.BASE_URL}${p.path}"/>`;
+    return `  <url>\n    <loc>${cfg.BASE_URL}${p.path}</loc>\n    <lastmod>${cfg.LASTMOD}</lastmod>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n${alts}\n  </url>`;
+  }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 
@@ -60,11 +73,11 @@ function llms(cfg) {
   const B = cfg.BASE_URL;
   return `# CakeStencil Web Studio
 
-> Free browser studio (EN/RU) for home bakers and cookie decorators by Colibri Labs. It lays out named cookie batches (1–60 names) with a Widest Name Guard, designs cake and bento tops (10–36 cm) with curved arc lettering, converts logos to outlines offline, builds a Lambeth side-tier paper wrap strip (length π·D), scales recipes for 1–6 pans by batter volume or frosting coating area, prints true 1:1 stencils on A4 / US Letter and creates a serverless client approval link with a SHA-256 revision code. No sign-up, no server, works offline.
+> Free 7-language browser studio (EN / RU / DE / ES / ZH / JA / KO) for home bakers and cookie decorators by Colibri Labs. It lays out named cookie batches (1–60 names) with a Widest Name Guard, designs cake and bento tops (10–36 cm) with curved arc lettering, converts logos to outlines offline, builds a Lambeth side-tier paper wrap strip (length π·D), scales recipes for 1–6 pans by batter volume or frosting coating area, prints true 1:1 stencils on A4 / US Letter and creates a serverless client approval link with a SHA-256 revision code. No sign-up, no server, works offline.
 
 ## Pages
 
-- [Web studio](${B}/): four tools in one page — cookie batch, cake top & Lambeth strip, batch calculator, 1:1 print & #proof approval link.
+- [Web studio (EN)](${B}/) · [RU](${B}/ru/) · [DE](${B}/de/) · [ES](${B}/es/) · [中文](${B}/zh/) · [日本語](${B}/ja/) · [한국어](${B}/ko/): four tools in one page — cookie batch, cake top & Lambeth strip, batch calculator, 1:1 print & #proof approval link.
 - [Pan batch guide](${B}/pan-batch-guide/): reference tables for round pans 16/18/20/22/24/26 cm, square and sheet pans, bento 10 cm; cream cheese and ganache for a leveling coat; FAQ.
 - [Privacy policy & terms](${B}/legal/): covers the web studio and the mobile app Cake & Cookie Stencil Pro (${cfg.APP_ID}).
 

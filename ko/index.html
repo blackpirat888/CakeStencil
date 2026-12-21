@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko" data-static-lang="ko" data-title-key="page.title.studio" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CakeStencil 웹 스튜디오 — 실물 크기 1:1 아이싱 쿠키 &amp; 케이크 스텐실 제작 (무료)</title>
+<meta name="description" content="최대 60명 답례품 쿠키 명단 배치(가장 긴 이름 기준 최소 글자 크기 자동 보호), 케이크 아치형 레터링, 빈티지 람베스(Lambeth) 옆면 가이드 띠(π·D), 1–6개 팬 반죽·아이싱 크림 동시 배합 계산, 서버 없는 고객 오탈자 컨펌 링크(#proof)까지 100% 내 기기에서 실행됩니다.">
+<link rel="canonical" href="https://blackpirat888.github.io/CakeStencil/ko/">
+<link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/">
+<link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/">
+<link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/">
+<link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/">
+<link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/">
+<link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/">
+<link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/">
+<link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/">
+<meta name="theme-color" content="#070C0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F8F6" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CakeStencil Web Studio">
+<meta property="og:title" content="CakeStencil 웹 스튜디오 — 실물 크기 1:1 아이싱 쿠키 &amp; 케이크 스텐실 제작 (무료)">
+<meta property="og:description" content="최대 60명 답례품 쿠키 명단 배치(가장 긴 이름 기준 최소 글자 크기 자동 보호), 케이크 아치형 레터링, 빈티지 람베스(Lambeth) 옆면 가이드 띠(π·D), 1–6개 팬 반죽·아이싱 크림 동시 배합 계산, 서버 없는 고객 오탈자 컨펌 링크(#proof)까지 100% 내 기기에서 실행됩니다.">
+<meta property="og:url" content="https://blackpirat888.github.io/CakeStencil/ko/">
+<meta property="og:image" content="https://blackpirat888.github.io/CakeStencil/assets/img/og-cover.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.cl-hub-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 750; text-decoration: none !important;
+  color: #f5c76b; background: rgba(245, 199, 107, 0.1);
+  border: 1px solid rgba(245, 199, 107, 0.34); transition: 0.15s ease; white-space: nowrap;
+}
+.cl-hub-pill:hover { background: rgba(245, 199, 107, 0.2); border-color: #f5c76b; }
+.cl-eco {
+  margin: 28px 0 18px; padding: 20px; border-radius: 18px;
+  background: linear-gradient(145deg, rgba(17, 27, 34, 0.95), rgba(10, 16, 20, 0.97));
+  border: 1px solid rgba(245, 199, 107, 0.28); color: #f4faf7; text-align: left;
+}
+.cl-eco-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.cl-eco-kicker {
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #6ee7b7; display: block; margin-bottom: 3px;
+}
+.cl-eco-title { margin: 0 !important; font-size: 18.5px !important; line-height: 1.25 !important; color: #ffffff !important; }
+.cl-eco-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 750;
+  text-decoration: none !important; color: #102124 !important;
+  background: linear-gradient(120deg, #fff3c4, #f5c76b 68%, #d4a13e);
+  white-space: nowrap; transition: 0.15s ease;
+}
+.cl-eco-cta:hover { filter: brightness(1.07); }
+.cl-eco-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.cl-eco-card {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 13px 14px; border-radius: 13px; text-decoration: none !important;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(110, 231, 183, 0.18);
+  color: #f4faf7; transition: 0.15s ease;
+}
+.cl-eco-card:hover { border-color: #f5c76b; transform: translateY(-2px); }
+.cl-eco-card strong { font-size: 14.5px; color: #f5c76b; display: block; margin-bottom: 4px; }
+.cl-eco-card span { font-size: 12.8px; line-height: 1.42; color: #bdd2cc; }
+.cl-eco-tag { margin-top: 9px; font-size: 11.5px; font-weight: 750; color: #6ee7b7; display: inline-block; }
+@media (max-width: 720px) { .cl-eco-grid { grid-template-columns: 1fr; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://blackpirat888.github.io/CakeStencil/#app",
+      "name": "CakeStencil Web Studio",
+      "url": "https://blackpirat888.github.io/CakeStencil/ko/",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript. Works offline from a local copy.",
+      "inLanguage": "ko",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser studio for home bakers: named cookie batches with a widest-name check, curved cake lettering, Lambeth side-wrap strip, batch pan scaling by volume and coating area, 1:1 stencil printing on A4/Letter and a serverless client approval link with a SHA-256 revision code.",
+      "featureList": [
+        "Widest Name Guard for 1–60 named cookies",
+        "Curved arc text for cake tops 10–36 cm",
+        "Image to outline (Sobel) with mirror mode for wafer paper",
+        "Lambeth side-tier paper wrap strip (π·D)",
+        "Batch scaling: K_vol = ΣN·A·H, K_surf = ΣN·(A + P·H)",
+        "1:1 print with 100 mm test square, 10 mm tile overlap and registration marks",
+        "#proof approval link with SHA-256 revision code"
+      ],
+      "publisher": { "@id": "https://blackpirat888.github.io/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://blackpirat888.github.io/#org",
+      "name": "Colibri Labs",
+      "url": "https://blackpirat888.github.io/",
+      "email": "blackpirat888@gmail.com"
+    },
+    {
+      "@type": "MobileApplication",
+      "name": "Cake & Cookie Stencil Pro",
+      "operatingSystem": "Android, iOS",
+      "applicationCategory": "LifestyleApplication",
+      "identifier": "app.colibrilabs.cakestencil",
+      "publisher": { "@id": "https://blackpirat888.github.io/#org" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#studio" data-i18n="nav.studio">스튜디오</a>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="CakeStencil Web Studio">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="14" fill="none" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="3 2.4"/><path d="M14 27c4-9 12-12 20-9-5 1-8 3-10 7 4-2 8-2 11 0-6 0-10 3-12 8-2-3-5-5-9-6z" fill="var(--gold)"/></svg>
+    <span class="brand-text"><b>CakeStencil</b><small>Web Studio</small></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#studio" data-i18n="nav.studio">스튜디오</a>
+    <a href="../pan-batch-guide/index.html?lang=ko" data-i18n="nav.guide">팬 환산표</a>
+    <a href="#app" data-i18n="nav.app">모바일 AR 앱</a>
+    <a href="../legal/index.html?lang=ko" data-i18n="nav.legal">개인정보보호</a>
+  </nav>
+  <div class="top-actions">
+    <a class="cl-hub-pill" href="https://blackpirat888.github.io/ko/" data-hub-link data-i18n="hub.pill">모든 앱 보기 ↗</a>
+    <nav class="seg seg-sm" aria-label="Language">
+      <a href="https://blackpirat888.github.io/CakeStencil/" data-lang-btn="en" hreflang="en" lang="en">EN</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ru/" data-lang-btn="ru" hreflang="ru" lang="ru">RU</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/de/" data-lang-btn="de" hreflang="de" lang="de">DE</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/es/" data-lang-btn="es" hreflang="es" lang="es">ES</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/zh/" data-lang-btn="zh" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ja/" data-lang-btn="ja" hreflang="ja" lang="ja">日本語</a>
+      <a href="https://blackpirat888.github.io/CakeStencil/ko/" data-lang-btn="ko" hreflang="ko" lang="ko" aria-current="page">한국어</a>
+    </nav>
+    <button type="button" class="icon-btn" id="theme-toggle" data-i18n-attr="aria-label:ui.theme;title:ui.theme" aria-label="테마 전환" title="테마 전환">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sun"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<main id="studio">
+  <section class="hero">
+    <p class="kicker" data-i18n="hero.kicker">CakeStencil 웹 스튜디오 · 무료 · 회원가입 및 서버 업로드 제로</p>
+    <h1 data-i18n="hero.title">실물 크기 1:1 쿠키 &amp; 레터링 케이크 스텐실 — 브라우저에서 바로 완성</h1>
+    <p class="lead" data-i18n="hero.lead">최대 60명 답례품 쿠키 명단 배치(가장 긴 이름 기준 최소 글자 크기 자동 보호), 케이크 아치형 레터링, 빈티지 람베스(Lambeth) 옆면 가이드 띠(π·D), 1–6개 팬 반죽·아이싱 크림 동시 배합 계산, 서버 없는 고객 오탈자 컨펌 링크(#proof)까지 100% 내 기기에서 실행됩니다.</p>
+    <ul class="badges">
+      <li data-i18n="hero.b1">설치 없이 즉시 실행</li>
+      <li data-i18n="hero.b2">실물 1:1 인쇄 · A4 &amp; Letter</li>
+      <li data-i18n="hero.b3">오프라인 작동</li>
+      <li data-i18n="hero.b4">서버 전송 0바이트</li>
+    </ul>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="CakeStencil modules">
+    <button type="button" role="tab" id="tab-cookies" aria-controls="panel-cookies" aria-selected="true"><span class="tab-n">1</span><span data-i18n="tab.cookies">이름 쿠키 배치</span></button>
+    <button type="button" role="tab" id="tab-cake" aria-controls="panel-cake" aria-selected="false" tabindex="-1"><span class="tab-n">2</span><span data-i18n="tab.cake">케이크 · 벤토 &amp; 람베스 띠</span></button>
+    <button type="button" role="tab" id="tab-batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1"><span class="tab-n">3</span><span data-i18n="tab.batch">반죽 &amp; 크림 배합 계산기</span></button>
+    <button type="button" role="tab" id="tab-print" aria-controls="panel-print" aria-selected="false" tabindex="-1"><span class="tab-n">4</span><span data-i18n="tab.print">1:1 인쇄 PDF &amp; 고객 컨펌</span></button>
+  </div>
+
+  <!-- ============ 1. COOKIES ============ -->
+  <section class="panel" role="tabpanel" id="panel-cookies" aria-labelledby="tab-cookies">
+    <div class="split">
+      <div class="card controls">
+        <h2 data-i18n="c.title">맞춤 이름 쿠키 &amp; 토퍼 일괄 제작</h2>
+        <div class="field">
+          <div class="label-row"><label for="c-list" data-i18n="c.listLabel">손님 명단 (최대 60명)</label><span class="counter" id="c-count">0 of 60</span></div>
+          <textarea id="c-list" rows="9" spellcheck="true" data-i18n-attr="placeholder:c.listPh" placeholder="1. 김서연&#10;2. 이도윤 | 신랑측&#10;3) 박지우&#10;• 최하준"></textarea>
+          <p class="hint" data-i18n="c.listHint">번호와 기호는 자동으로 제거됩니다. ‘이름 | 둘째 줄’ 형식으로 쓰면 2줄 쿠키가 됩니다.</p>
+          <p class="hint warn-text" id="c-trunc" hidden></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="c-demo-wedding" data-i18n="c.demoWedding">웨딩 답례품 예시</button>
+            <button type="button" class="btn btn-ghost" id="c-demo-kids" data-i18n="c.demoKids">키즈 파티 예시</button>
+            <button type="button" class="btn btn-quiet" id="c-clear" data-i18n="c.clear">비우기</button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="c-pair"><span data-i18n="c.pair">페어 모드: 쿠키 1개에 이름 2개씩 배치</span></label>
+        <div class="field">
+          <span class="label" data-i18n="c.shape">쿠키 커터 모양</span>
+          <div class="shape-grid" id="c-shape" role="radiogroup" data-i18n-attr="aria-label:c.shape" aria-label="쿠키 커터 모양"></div>
+        </div>
+        <details class="group" open>
+          <summary data-i18n="c.stampTitle">쿠키 그림 / 스탬프</summary>
+          <div class="stamp-grid" id="c-stamp" role="radiogroup" data-i18n-attr="aria-label:c.stampTitle" aria-label="쿠키 그림 / 스탬프"></div>
+          <div class="grid2" id="c-stamp-opts" hidden style="margin-top:8px">
+            <label class="mini"><span data-i18n="c.stampScale">그림 크기, %</span><input type="range" id="c-stamp-scale" min="20" max="55" step="1"><output id="c-stamp-scale-v"></output></label>
+            <label class="mini" id="c-qty-wrap" hidden><span data-i18n="c.qtyNoText">쿠키 수량 (문구 없이 그림만)</span><input type="number" id="c-qty" min="1" max="60" step="1"></label>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <label class="btn btn-ghost file-btn"><input type="file" id="c-img-file" accept="image/png,image/jpeg,image/svg+xml,.svg"><span data-i18n="c.uploadImg">내 로고 / 도안 불러오기</span></label>
+            <button type="button" class="btn btn-quiet" id="c-img-clear" hidden data-i18n="c.removeImg">불러온 그림 제거</button>
+          </div>
+          <div id="c-img-controls" class="img-controls" hidden>
+            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode" aria-label="변환 모드">
+              <button type="button" data-cimg-mode="edges" aria-pressed="true" data-i18n="k.modeEdges">외곽선 (Sobel)</button>
+              <button type="button" data-cimg-mode="fill" aria-pressed="false" data-i18n="k.modeFill">실루엣 (임계값)</button>
+            </div>
+            <label class="mini"><span data-i18n="k.threshold">밝기 임계값</span><input type="range" id="c-img-thr" min="5" max="250" step="1"><output id="c-img-thr-v"></output></label>
+            <label class="check"><input type="checkbox" id="c-img-inv"><span data-i18n="k.invert">흑백 반전</span></label>
+            <label class="check"><input type="checkbox" id="c-img-mir"><span data-i18n="k.mirror">좌우 반전 (식용 웨이퍼페이퍼 · 전사지 인쇄용)</span></label>
+          </div>
+        </details>
+        <div class="field">
+          <div class="label-row"><label for="c-size-range" data-i18n="c.size">쿠키 크기</label>
+            <span class="inline-inputs"><input type="number" id="c-size" min="1" max="140" step="0.5" inputmode="decimal" aria-label="size"><select id="c-unit" aria-label="unit"><option value="mm" data-i18n="u.mm">mm</option><option value="in">in</option></select></span></div>
+          <input type="range" id="c-size-range" min="40" max="140" step="1">
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="c-margin" data-i18n="c.margin">아이싱 안전 여백</label><output id="c-margin-val">3 mm</output></div>
+          <input type="range" id="c-margin" min="0" max="15" step="0.5">
+        </div>
+        <div class="field">
+          <label for="c-font" data-i18n="c.font">글꼴</label>
+          <select id="c-font" class="font-select"></select>
+        </div>
+        <label class="check"><input type="checkbox" id="c-guides"><span data-i18n="c.guides">텍스트 안전 영역 표시</span></label>
+      </div>
+
+      <div class="card preview-card">
+        <div class="guard" id="c-guard" aria-live="polite"></div>
+        <div class="issues" id="c-issues"></div>
+        <div class="paper-board"><div class="paper-scroll"><div id="c-preview" class="paper"></div></div></div>
+        <div class="btn-row end">
+          <button type="button" class="btn btn-ghost" id="c-to-proof" data-i18n="c.toProof">고객 컨펌 링크 만들기</button>
+          <button type="button" class="btn btn-gold" id="c-to-print" data-i18n="c.toPrint">1:1 인쇄 시트로 이동</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. CAKE ============ -->
+  <section class="panel" role="tabpanel" id="panel-cake" aria-labelledby="tab-cake" hidden>
+    <div class="split">
+      <div class="card controls">
+        <h2 data-i18n="k.title">케이크 &amp; 도시락(벤토) 케이크: 상단 뷰</h2>
+        <div class="field">
+          <span class="label" data-i18n="k.shape">케이크 · 파이 모양</span>
+          <div class="shape-grid" id="k-shape" role="radiogroup" data-i18n-attr="aria-label:k.shape" aria-label="케이크 · 파이 모양"></div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="k-d" data-i18n="k.diameter">크기 / 지름</label><span class="inline-inputs"><input type="number" id="k-d-num" min="10" max="36" step="0.5" aria-label="cm"><span class="unit" data-i18n="u.cm">cm</span></span></div>
+          <input type="range" id="k-d" min="10" max="36" step="0.5">
+          <div class="chip-row" id="k-presets" data-i18n-attr="aria-label:k.presets" aria-label="빠른 크기 선택">
+            <button type="button" class="chip" data-d="10" data-i18n="k.bento">벤토 10</button>
+            <button type="button" class="chip" data-d="16">16</button><button type="button" class="chip" data-d="18">18</button>
+            <button type="button" class="chip" data-d="20">20</button><button type="button" class="chip" data-d="24">24</button>
+            <button type="button" class="chip" data-d="28">28</button><button type="button" class="chip" data-d="32">32</button>
+          </div>
+          <p class="hint" id="k-sheets"></p>
+        </div>
+        <div class="field">
+          <label for="k-font" data-i18n="c.font">글꼴</label>
+          <select id="k-font" class="font-select"></select>
+        </div>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button type="button" class="btn btn-ghost" id="k-demo" data-i18n="k.demo">예시 문구 넣기</button>
+          <button type="button" class="btn btn-quiet" id="k-clear-text" data-i18n="k.clearText">문구 지우기</button>
+        </div>
+        <details class="group" open>
+          <summary data-i18n="k.center">중앙 레터링</summary>
+          <textarea id="k-center" rows="2" data-i18n-attr="placeholder:k.centerPh" placeholder="생일&#10;축하해요!"></textarea>
+          <div class="grid2">
+            <label class="mini"><span data-i18n="k.size">글자 크기, mm</span><input type="range" id="k-center-size" min="4" max="40" step="0.5"><output id="k-center-size-v"></output></label>
+            <label class="mini"><span data-i18n="k.offset">수직 위치 이동, mm</span><input type="range" id="k-center-off" min="-80" max="80" step="1"><output id="k-center-off-v"></output></label>
+          </div>
+        </details>
+        <details class="group" open>
+          <summary data-i18n="k.top">상단 아치 문구</summary>
+          <input type="text" id="k-top" maxlength="80" data-i18n-attr="placeholder:k.topPh" placeholder="서연">
+          <div class="grid2">
+            <label class="mini"><span data-i18n="k.size">글자 크기, mm</span><input type="range" id="k-top-size" min="3" max="30" step="0.5"><output id="k-top-size-v"></output></label>
+            <label class="mini"><span data-i18n="k.radius">아치 반지름, %</span><input type="range" id="k-top-r" min="40" max="98" step="1"><output id="k-top-r-v"></output></label>
+            <label class="mini"><span data-i18n="k.spacing">자간, mm</span><input type="range" id="k-top-sp" min="0" max="8" step="0.1"><output id="k-top-sp-v"></output></label>
+            <label class="mini"><span data-i18n="k.rotation">회전, °</span><input type="range" id="k-top-rot" min="-180" max="180" step="1"><output id="k-top-rot-v"></output></label>
+          </div>
+        </details>
+        <details class="group">
+          <summary data-i18n="k.bottom">하단 아치 문구</summary>
+          <input type="text" id="k-bot" maxlength="80" data-i18n-attr="placeholder:k.botPh" placeholder="2027 · 02 · 14">
+          <div class="grid2">
+            <label class="mini"><span data-i18n="k.size">글자 크기, mm</span><input type="range" id="k-bot-size" min="3" max="30" step="0.5"><output id="k-bot-size-v"></output></label>
+            <label class="mini"><span data-i18n="k.radius">아치 반지름, %</span><input type="range" id="k-bot-r" min="40" max="98" step="1"><output id="k-bot-r-v"></output></label>
+            <label class="mini"><span data-i18n="k.spacing">자간, mm</span><input type="range" id="k-bot-sp" min="0" max="8" step="0.1"><output id="k-bot-sp-v"></output></label>
+            <label class="mini"><span data-i18n="k.rotation">회전, °</span><input type="range" id="k-bot-rot" min="-180" max="180" step="1"><output id="k-bot-rot-v"></output></label>
+          </div>
+        </details>
+        <details class="group" open>
+          <summary data-i18n="k.marks">조각 등분 가이드 (케이크 · 파이 · 피자)</summary>
+          <div class="grid2">
+            <label class="mini"><span data-i18n="k.slices">조각 등분 수</span>
+              <select id="k-slices"><option value="0" data-i18n="k.none">없음</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option><option>14</option><option>16</option></select></label>
+            <label class="mini"><span data-i18n="k.sliceRot">등분선 회전, °</span><input type="range" id="k-slice-rot" min="0" max="90" step="1"><output id="k-slice-rot-v"></output></label>
+            <label class="mini"><span data-i18n="k.rings">동심원 가이드</span><input type="range" id="k-rings" min="0" max="4" step="1"><output id="k-rings-v"></output></label>
+            <label class="mini"><span data-i18n="k.markers">초 &amp; 과일 위치 마커</span><input type="range" id="k-markers" min="0" max="24" step="1"><output id="k-markers-v"></output></label>
+            <label class="mini"><span data-i18n="k.markerR">마커 반지름, %</span><input type="range" id="k-marker-r" min="10" max="95" step="1"><output id="k-marker-r-v"></output></label>
+          </div>
+        </details>
+        <details class="group" open>
+          <summary data-i18n="k.stampTitle">케이크 상단 1:1 스탬프 도안</summary>
+          <div class="stamp-grid" id="k-stamp" role="radiogroup" data-i18n-attr="aria-label:k.stampTitle" aria-label="케이크 상단 1:1 스탬프 도안"></div>
+          <div class="grid2" id="k-stamp-opts" hidden style="margin-top:8px">
+            <label class="mini"><span data-i18n="k.stampSize">도안 크기, mm</span><input type="range" id="k-stamp-size" min="10" max="140" step="1"><output id="k-stamp-size-v"></output></label>
+            <label class="mini"><span data-i18n="k.stampOff">상하 위치 이동, mm</span><input type="range" id="k-stamp-off" min="-90" max="90" step="1"><output id="k-stamp-off-v"></output></label>
+          </div>
+        </details>
+        <details class="group">
+          <summary data-i18n="k.image">이미지 외곽선 추출 (오프라인)</summary>
+          <p class="hint" data-i18n="k.imageHint">PNG, JPEG, SVG 파일을 서버 전송 없이 브라우저에서 바로 도안으로 변환합니다.</p>
+          <label class="btn btn-ghost file-btn"><input type="file" id="k-img-file" accept="image/png,image/jpeg,image/svg+xml,.svg"><span data-i18n="k.upload">로고 또는 그림 불러오기</span></label>
+          <div id="k-img-controls" class="img-controls" hidden>
+            <div class="seg" role="group" data-i18n-attr="aria-label:k.mode" aria-label="변환 모드">
+              <button type="button" data-img-mode="edges" aria-pressed="true" data-i18n="k.modeEdges">외곽선 (Sobel)</button>
+              <button type="button" data-img-mode="fill" aria-pressed="false" data-i18n="k.modeFill">실루엣 (임계값)</button>
+            </div>
+            <div class="grid2">
+              <label class="mini"><span data-i18n="k.threshold">밝기 임계값</span><input type="range" id="k-img-thr" min="5" max="250" step="1"><output id="k-img-thr-v"></output></label>
+              <label class="mini"><span data-i18n="k.scale">그림 크기 (지름 대비 %)</span><input type="range" id="k-img-scale" min="10" max="100" step="1"><output id="k-img-scale-v"></output></label>
+              <label class="mini"><span data-i18n="k.imgOffset">그림 위치 이동, mm</span><input type="range" id="k-img-off" min="-80" max="80" step="1"><output id="k-img-off-v"></output></label>
+            </div>
+            <label class="check"><input type="checkbox" id="k-img-inv"><span data-i18n="k.invert">흑백 반전</span></label>
+            <label class="check"><input type="checkbox" id="k-img-mir"><span data-i18n="k.mirror">좌우 반전 (식용 웨이퍼페이퍼 · 전사지 인쇄용)</span></label>
+            <button type="button" class="btn btn-quiet" id="k-img-clear" data-i18n="k.removeImg">그림 제거</button>
+          </div>
+        </details>
+      </div>
+      <div class="card preview-card">
+        <div class="paper-board square"><div id="k-preview" class="paper"></div></div>
+        <div class="btn-row end">
+          <button type="button" class="btn btn-ghost" id="k-to-proof" data-i18n="c.toProof">고객 컨펌 링크 만들기</button>
+          <button type="button" class="btn btn-gold" id="k-to-print" data-i18n="c.toPrint">1:1 인쇄 시트로 이동</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="split split-wide">
+      <div class="card controls">
+        <h2 data-i18n="l.title">람베스(Lambeth) 케이크 옆면 프릴 종이 띠 가이드</h2>
+        <p class="hint" data-i18n="l.lead">1:1로 인쇄해 차갑게 굳힌 케이크 옆면에 두르고 이쑤시개로 가랜드 포인트를 콕 찍어 대칭을 맞추세요.</p>
+        <div class="grid2">
+          <label class="mini"><span data-i18n="l.d">케이크 단 지름 D, cm</span><input type="number" id="l-d" min="8" max="40" step="0.5"></label>
+          <label class="mini"><span data-i18n="l.h">단 높이 H, cm</span><input type="number" id="l-h" min="3" max="19" step="0.5"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="l-sync"><span data-i18n="l.sync">상단 케이크 지름과 동기화</span></label>
+        <div class="grid2">
+          <label class="mini"><span data-i18n="l.waves">프릴 물결 수</span><input type="range" id="l-waves" min="4" max="36" step="1"><output id="l-waves-v"></output></label>
+          <label class="mini"><span data-i18n="l.drop">가랜드 처짐 깊이, mm</span><input type="range" id="l-drop" min="3" max="80" step="1"><output id="l-drop-v"></output></label>
+          <label class="mini"><span data-i18n="l.top">상단에서 떨어진 거리, mm</span><input type="range" id="l-top" min="0" max="60" step="1"><output id="l-top-v"></output></label>
+          <label class="mini"><span data-i18n="l.pricks">물결당 표시 점 수</span><input type="range" id="l-pricks" min="3" max="12" step="1"><output id="l-pricks-v"></output></label>
+          <label class="mini"><span data-i18n="l.glue">풀칠 탭 너비, mm</span><input type="range" id="l-glue" min="0" max="30" step="1"><output id="l-glue-v"></output></label>
+        </div>
+        <label class="check"><input type="checkbox" id="l-layers"><span data-i18n="l.layers">2단 가랜드 줄 추가</span></label>
+      </div>
+      <div class="card preview-card">
+        <dl class="stats" id="l-info"></dl>
+        <p class="hint warn-text" id="l-warn" hidden data-i18n="l.tooDeep">가랜드가 케이크 높이를 벗어납니다: 처짐 깊이 또는 상단 여백을 줄이세요.</p>
+        <div class="paper-board strip"><div class="paper-scroll"><div id="l-preview" class="paper"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. BATCH ============ -->
+  <section class="panel" role="tabpanel" id="panel-batch" aria-labelledby="tab-batch" hidden>
+    <div class="card">
+      <div class="batch-head">
+        <h2 data-i18n="b.title">다중 케이크 팬 묶음 레시피 계산기</h2>
+        <div class="batch-switches">
+          <div class="seg" role="group" data-i18n-attr="aria-label:b.mode" aria-label="계산 기준">
+            <button type="button" data-bmode="volume" aria-pressed="true" data-i18n="b.modeVol">반죽 · 무스 부피 기준 (V = A·H)</button>
+            <button type="button" data-bmode="surface" aria-pressed="false" data-i18n="b.modeSurf">아이싱 크림 · 가나슈 겉넓이 기준 (S = A + P·H)</button>
+          </div>
+          <div class="seg seg-sm" role="group" data-i18n-attr="aria-label:b.units" aria-label="단위">
+            <button type="button" data-bunit="cm" aria-pressed="true">cm</button>
+            <button type="button" data-bunit="in" aria-pressed="false">in</button>
+          </div>
+        </div>
+      </div>
+      <div class="formula" id="b-formula"></div>
+      <div class="batch-grid">
+        <div>
+          <h3 data-i18n="b.source">원본 레시피 팬 규격</h3>
+          <div class="table-wrap"><table class="pans"><thead><tr><th data-i18n="b.shape">모양</th><th data-i18n="b.a">지름 Ø / 한 변</th><th data-i18n="b.b">가로 폭</th><th data-i18n="b.h">높이 H</th><th data-i18n="b.n">수량</th><th></th></tr></thead><tbody id="b-source"></tbody></table></div>
+          <h3 data-i18n="b.targets">목표 제작 묶음 (1–6개 팬 또는 다단 케이크)</h3>
+          <div class="table-wrap"><table class="pans"><thead><tr><th data-i18n="b.shape">모양</th><th data-i18n="b.a">지름 Ø / 한 변</th><th data-i18n="b.b">가로 폭</th><th data-i18n="b.h">높이 H</th><th data-i18n="b.n">수량</th><th></th></tr></thead><tbody id="b-targets"></tbody></table></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="b-add" data-i18n="b.add">팬 추가</button>
+            <button type="button" class="btn btn-ghost" id="b-demo" data-i18n="b.demo">예시: 2단(24 + 16 cm) + 10 cm 벤토 4개</button>
+          </div>
+        </div>
+        <div class="k-box">
+          <span class="k-label" data-i18n="b.k">묶음 총 배율</span>
+          <output class="k-value" id="b-k">×1.00</output>
+          <div class="table-wrap"><table class="mini-table" id="b-rows"></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="split split-even">
+      <div class="card">
+        <div class="label-row"><h3 data-i18n="b.recipe">레시피 재료</h3>
+          <span class="inline-inputs"><label for="b-preset" class="sr" data-i18n="b.preset">기본 레시피 프리셋</label><select id="b-preset">
+            <option value="sponge" data-i18n="preset.sponge">제누와즈 (스펀지 시트)</option><option value="creamcheese" data-i18n="preset.creamcheese">크림치즈 프로스팅</option>
+            <option value="ganache" data-i18n="preset.ganache">다크 가나슈</option><option value="ginger" data-i18n="preset.ginger">진저브레드 쿠키 반죽</option>
+            <option value="custom" data-i18n="preset.custom">직접 입력</option></select></span></div>
+        <label class="mini inline"><span data-i18n="b.egg">계란 1개 내용물 중량, g</span><input type="number" id="b-egg" min="20" max="90" step="1"></label>
+        <div class="table-wrap"><table class="ings"><thead><tr><th data-i18n="b.ing">재료명</th><th data-i18n="b.amount">분량</th><th data-i18n="b.unit">단위</th><th></th></tr></thead><tbody id="b-ings"></tbody></table></div>
+        <button type="button" class="btn btn-ghost" id="b-add-ing" data-i18n="b.addIng">재료 추가</button>
+      </div>
+      <div class="card">
+        <h3 data-i18n="b.scaled">환산된 총 재료량</h3>
+        <div class="table-wrap"><table class="mini-table" id="b-out"></table></div>
+        <h3 data-i18n="b.perPan">각 팬에 나누어 담을 반죽 그램(g)</h3>
+        <div class="table-wrap"><table class="mini-table" id="b-per-pan"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. PRINT & PROOF ============ -->
+  <section class="panel" role="tabpanel" id="panel-print" aria-labelledby="tab-print" hidden>
+    <div class="split">
+      <div class="card controls">
+        <h2 data-i18n="p.title">실물 크기 1:1 인쇄 시트 (A4 / US Letter)</h2>
+        <div class="field">
+          <span class="label" data-i18n="p.paper">용지 규격</span>
+          <div class="seg" role="group" data-i18n-attr="aria-label:p.paper" aria-label="용지 규격">
+            <button type="button" data-paper="a4" aria-pressed="true">A4</button>
+            <button type="button" data-paper="letter" aria-pressed="false">US Letter</button>
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend class="label" data-i18n="p.include">인쇄할 시트 선택</legend>
+          <label class="check"><input type="checkbox" id="p-calib"><span data-i18n="p.calib">1페이지: 100 × 100 mm 배율 검증 사각형 &amp; 주문 요약</span></label>
+          <label class="check"><input type="checkbox" id="p-cookies"><span data-i18n="p.cookies">1:1 쿠키 스텐실 도안</span></label>
+          <label class="check"><input type="checkbox" id="p-cake"><span data-i18n="p.cake">케이크 상단 1:1 도안 (대형 사이즈 자동 분할)</span></label>
+          <label class="check"><input type="checkbox" id="p-lambeth"><span data-i18n="p.lambeth">람베스 옆면 종이 띠</span></label>
+          <label class="check"><input type="checkbox" id="p-mini"><span data-i18n="p.mini">한 페이지 축소 시안 (전체 쿠키 1장 모아보기)</span></label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="p-mirror"><span data-i18n="p.mirror">좌우 미러 인쇄 (슈가페이퍼 · 웨이퍼페이퍼용)</span></label>
+        <label class="check"><input type="checkbox" id="p-numbering"><span data-i18n="p.numbering">항목 번호 표시</span></label>
+        <div class="field"><label for="p-order" data-i18n="p.order">주문명</label><input type="text" id="p-order" maxlength="80" data-i18n-attr="placeholder:p.orderPh" placeholder="서연 &amp; 도윤 웨딩 답례품 (2/14)"></div>
+        <div class="field"><label for="p-customer" data-i18n="p.customer">주문자 성함</label><input type="text" id="p-customer" maxlength="60" data-i18n-attr="placeholder:p.customerPh" placeholder="고객님 성함"></div>
+        <button type="button" class="btn btn-gold btn-wide" id="p-print" data-i18n="p.print">인쇄 / PDF로 저장</button>
+        <button type="button" class="btn btn-quiet btn-wide" id="p-pdf-direct" data-i18n="p.pdfDirect" style="margin-top:8px;">1:1 고해상도 PDF 바로 다운로드 (.pdf)</button>
+        <p class="hint" data-i18n="p.printHint">인쇄 창에서 배율을 반드시 100%(‘실제 크기’)로 설정하고 ‘용지에 맞춤’을 해제하세요.</p>
+      </div>
+      <div class="card preview-card">
+        <div class="label-row"><h3 data-i18n="p.preview">인쇄 시트 미리보기</h3><span class="counter" id="p-count"></span></div>
+        <div class="sheets" id="p-sheets"></div>
+      </div>
+    </div>
+
+    <div class="card proof-card" id="proof-maker">
+      <h2 data-i18n="q.title">고객용 레터링 오탈자 확인 링크 (#proof)</h2>
+      <p class="lead-sm" data-i18n="q.lead">카카오톡, 문자, WhatsApp으로 링크를 보내면 고객이 각 문구를 직접 체크하고 SHA-256 리비전 코드가 적힌 확인서를 복사해 보내줍니다(서버 저장 없음).</p>
+      <div class="proof-grid">
+        <div>
+          <span class="label" data-i18n="q.kind">확인 항목</span>
+          <div class="seg" role="group" data-i18n-attr="aria-label:q.kind" aria-label="확인 항목">
+            <button type="button" data-qkind="cookies" aria-pressed="true" data-i18n="q.kCookies">쿠키 명단</button>
+            <button type="button" data-qkind="cake" aria-pressed="false" data-i18n="q.kCake">케이크 문구</button>
+            <button type="button" data-qkind="both" aria-pressed="false" data-i18n="q.kBoth">쿠키 &amp; 케이크 모두</button>
+          </div>
+          <div class="field"><label for="q-maker" data-i18n="q.maker">베이커리 상호 (서명)</label><input type="text" id="q-maker" maxlength="60" data-i18n-attr="placeholder:q.makerPh" placeholder="예: ‘아틀리에 달콤’"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-gold" id="q-copy" data-i18n="q.copy">고객 컨펌 링크 복사</button>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-ghost" id="q-open" href="../proof/index.html" target="_blank" rel="noopener" data-i18n="q.open">고객 화면으로 열어보기</a>
+            <button type="button" class="btn btn-ghost" id="q-check" data-i18n="q.check">링크 무결성 테스트</button>
+          </div>
+          <p class="hint" data-i18n="q.offline">리비전 코드(SHA-256)는 인터넷 없이 브라우저 내부에서 직접 계산됩니다.</p>
+        </div>
+        <div class="proof-live">
+          <div class="rev-badge"><span data-i18n="q.rev">리비전 코드</span><code id="q-rev">——————</code></div>
+          <label for="q-url" class="sr">URL</label>
+          <textarea id="q-url" rows="4" readonly></textarea>
+          <div class="len-row"><span id="q-len"></span><span id="q-status" class="status-chip" hidden></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP BRIDGE ============ -->
+  <section class="bridge" id="app" aria-labelledby="app-title">
+    <div class="bridge-art" aria-hidden="true">
+      <svg viewBox="0 0 220 220"><defs><linearGradient id="gph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--card-2)"/><stop offset="1" stop-color="var(--bg-2)"/></linearGradient></defs>
+        <ellipse cx="110" cy="178" rx="86" ry="18" fill="none" stroke="var(--edge)" stroke-width="2"/>
+        <ellipse cx="110" cy="160" rx="70" ry="15" fill="var(--card-2)" stroke="var(--edge)" stroke-width="2"/>
+        <rect x="40" y="128" width="140" height="32" fill="var(--card-2)"/><ellipse cx="110" cy="128" rx="70" ry="15" fill="var(--bg-2)" stroke="var(--edge)" stroke-width="2"/>
+        <path d="M44 140 q11 12 22 0 q11 12 22 0 q11 12 22 0 q11 12 22 0 q11 12 22 0 q11 12 22 0" fill="none" stroke="var(--gold)" stroke-width="2.2"/>
+        <path d="M84 126 q8 -6 14 0 t14 0 t14 0" fill="none" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="3 2"/>
+        <rect x="76" y="14" width="68" height="104" rx="12" fill="url(#gph)" stroke="var(--gold)" stroke-width="2.4"/>
+        <circle cx="110" cy="24" r="2.4" fill="var(--gold)"/>
+        <path d="M92 70 q8 -10 18 0 t18 0" fill="none" stroke="var(--emerald)" stroke-width="2.2"/>
+        <path d="M110 118 L84 126 M110 118 L136 126" stroke="var(--emerald)" stroke-width="1.2" stroke-dasharray="2 3"/>
+      </svg>
+    </div>
+    <div class="bridge-text">
+      <p class="kicker" data-i18n="app.kicker">모바일 컴패니언 앱</p>
+      <h2 id="app-title" data-i18n="app.title">Cake &amp; Cookie Stencil Pro — 케이크 위를 비추는 스마트폰 AR 프로젝터</h2>
+      <p data-i18n="app.lead">종이 도안 없이 스마트폰 카메라 화면 위에 스텐실을 겹쳐 보며 바로 아이싱을 짜고, 태블릿은 터치 잠금 라이트박스로 활용하세요.</p>
+      <ul class="ticks">
+        <li data-i18n="app.f1">카메라 실시간 AR 파이핑 가이드</li>
+        <li data-i18n="app.f2">태블릿 전체 밝기 라이트박스 모드</li>
+        <li data-i18n="app.f3">웹 스튜디오와 동일한 폰트 및 커터 도안</li>
+      </ul>
+      <div class="store-row" id="store-row">
+        <a class="store-btn" id="store-play" href="https://play.google.com/store/apps/details?id=app.colibrilabs.cakestencil" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8 1 .6l10.7-9.2L5 2.2c-.5-.2-1 .1-1 .6zM16.9 11.6 6.4 3.9l12.7 6.5c.8.4.8 1.6 0 2l-12.7 6.5 10.5-7.7c.3-.2.3-.4 0-.6z" fill="currentColor"/></svg><span><small>Android</small><b data-i18n="app.play">Google Play</b></span></a>
+        <span class="store-btn is-soon" id="store-ios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.2 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" fill="currentColor"/></svg><span><small>iOS</small><b data-i18n="app.iosSoon">App Store — 심사 중 (출시 예정)</b></span></span>
+      </div>
+      <p class="hint mono">app.colibrilabs.cakestencil · <a href="../legal/index.html?lang=ko#app" data-i18n="app.privacy">모바일 앱 개인정보처리방침</a></p>
+    </div>
+  </section>
+  <aside class="cl-eco" aria-label="Colibri Labs Ecosystem">
+  <div class="cl-eco-top">
+    <div>
+      <span class="cl-eco-kicker" data-i18n="eco.kicker">COLIBRI LABS · 100% 오프라인 중심 생태계</span>
+      <h2 class="cl-eco-title" data-i18n="eco.title">Colibri Labs의 다른 프라이버시 우선 도구 둘러보기</h2>
+    </div>
+    <a class="cl-eco-cta" href="https://blackpirat888.github.io/ko/" data-hub-link data-i18n="eco.cta">Colibri Labs 전체 앱 보기 →</a>
+  </div>
+  <div class="cl-eco-grid">
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/StencilScale/">
+      <div>
+        <strong>StencilScale 1:1</strong>
+        <span data-i18n="eco.c1.d">실물 크기 1:1 스텐실, 10초 프린터 kx/ky 보정 및 최대 6×6 분할 PDF.</span>
+      </div>
+      <b class="cl-eco-tag" data-i18n="eco.c1.t">App Store 출시 ↗</b>
+    </a>
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/ProofRoster/">
+      <div>
+        <strong>ProofRoster v2.0</strong>
+        <span data-i18n="eco.c2.d">유니폼 등번호·작업복·각인 명단 CSV 오류 검증 및 #proof 고객 승인 웹 도구.</span>
+      </div>
+      <b class="cl-eco-tag" data-i18n="eco.c2.t">무료 웹 앱 ($0) ↗</b>
+    </a>
+    <a class="cl-eco-card" href="https://blackpirat888.github.io/Lant/">
+      <div>
+        <strong>Lant</strong>
+        <span data-i18n="eco.c3.d">은행 연동 없는 깔끔한 오프라인 구독·만료일·영수증 OCR 관리 앱.</span>
+      </div>
+      <b class="cl-eco-tag" data-i18n="eco.c3.t">Google Play &amp; iOS ↗</b>
+    </a>
+  </div>
+</aside>
+</main>
+
+<footer class="footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="./index.html"><span class="brand-text"><b>CakeStencil</b><small>Colibri Labs</small></span></a>
+      <p class="hint" data-i18n="f.tagline">홈베이커와 수제 케이크 공방을 위한 무료 오프라인 스텐실 웹 스튜디오 · 무계정 · 무서버 · 무광고.</p>
+      <p class="hint" data-i18n="f.stage">웹 스튜디오의 모든 기능은 무료로 제공됩니다.</p>
+    </div>
+    <div>
+      <h4 data-i18n="f.tools">베이킹 도구</h4>
+      <ul>
+        <li><a href="../pan-batch-guide/index.html?lang=ko" data-i18n="f.guide">케이크 팬 크기별 환산표</a></li>
+        <li><a href="https://blackpirat888.github.io/ko/pan-size/" data-pansize-link data-i18n="f.pansize">원형 팬 지름 계산기</a></li>
+        <li><a href="https://blackpirat888.github.io/ko/" data-hub-link data-i18n="f.portal">Colibri Labs 전체 앱</a></li>
+        <li><a href="../legal/index.html?lang=ko" data-i18n="f.legal">개인정보처리방침 및 약관</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="f.support">문의 및 프로젝트 관리</h4>
+      <ul>
+        <li><a href="mailto:blackpirat888@gmail.com">blackpirat888@gmail.com</a></li>
+        <li><button type="button" class="link-btn" id="f-export" data-i18n="f.export">프로젝트 백업 (.json)</button></li>
+        <li><label class="link-btn"><input type="file" id="f-import" accept="application/json,.json" class="sr"><span data-i18n="f.import">프로젝트 불러오기</span></label></li>
+        <li><button type="button" class="link-btn" id="f-reset" data-i18n="f.reset">프로젝트 초기화</button></li>
+      </ul>
+    </div>
+  </div>
+  <p class="copy">© 2027 Colibri Labs · CakeStencil Web Studio <span id="f-version"></span></p>
+</footer>
+</div>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <div class="btn-row end">
+      <button type="button" class="btn btn-quiet" id="modal-cancel"></button>
+      <button type="button" class="btn btn-gold" id="modal-ok"></button>
+    </div>
+  </div>
+</div>
+<div id="print-root" aria-hidden="true"></div>
+<canvas id="measure-canvas" width="8" height="8" hidden></canvas>
+
+<script src="../js/core/site.js"></script>
+<script src="../js/core/i18n.js"></script>
+<script src="../js/core/sha256.js"></script>
+<script src="../js/core/deflate.js"></script>
+<script src="../js/core/proof-codec.js"></script>
+<script src="../js/core/math.js"></script>
+<script src="../js/core/geometry.js"></script>
+<script src="../js/core/names.js"></script>
+<script src="../js/core/sheets.js"></script>
+<script src="../js/core/pdf-direct.js"></script>
+<script src="../js/core/contour.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

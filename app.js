@@ -16,21 +16,76 @@
   function sSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { storageOk = false; return false; } }
 
   /* ---------------- presets ---------------- */
+  const PRESET_NAMES = {
+    sponge: {
+      ru: ['Яйца', 'Сахар', 'Мука пшеничная', 'Сливочное масло, растопленное'],
+      en: ['Eggs', 'Sugar', 'Plain flour', 'Melted butter'],
+      de: ['Eier', 'Zucker', 'Weizenmehl', 'Geschmolzene Butter'],
+      es: ['Huevos', 'Azúcar', 'Harina de trigo', 'Mantequilla derretida'],
+      zh: ['鸡蛋', '细砂糖', '低筋面粉', '融化黄油'],
+      ja: ['全卵', 'グラニュー糖', '薄力粉', '溶かしバター'],
+      ko: ['계란', '설탕', '박력분', '녹인 버터']
+    },
+    creamcheese: {
+      ru: ['Сливочный сыр', 'Сливочное масло', 'Сахарная пудра'],
+      en: ['Cream cheese', 'Unsalted butter', 'Powdered sugar'],
+      de: ['Frischkäse', 'Ungesalzene Butter', 'Puderzucker'],
+      es: ['Queso crema', 'Mantequilla sin sal', 'Azúcar glas'],
+      zh: ['奶油奶酪', '无盐黄油', '糖粉'],
+      ja: ['クリームチーズ', '無염バター'.replace('염','塩'), '粉糖'],
+      ko: ['크림치즈', '무염 버터', '슈가파우더']
+    },
+    ganache: {
+      ru: ['Тёмный шоколад', 'Сливки 33%'],
+      en: ['Dark chocolate', 'Heavy cream 33%'],
+      de: ['Zartbitterschokolade', 'Schlagsahne 33%'],
+      es: ['Chocolate negro', 'Nata para montar 33%'],
+      zh: ['黑巧克力', '淡奶油 33%'],
+      ja: ['ダークチョコレート', '生クリーム 35%'],
+      ko: ['다크 초콜릿', '생크림 35%']
+    },
+    ginger: {
+      ru: ['Мука пшеничная', 'Мёд', 'Сливочное масло', 'Сахар', 'Яйца', 'Пряные специи', 'Сода'],
+      en: ['Plain flour', 'Honey', 'Butter', 'Sugar', 'Eggs', 'Gingerbread spice', 'Baking soda'],
+      de: ['Weizenmehl', 'Honig', 'Butter', 'Zucker', 'Eier', 'Lebkuchengewürz', 'Natron'],
+      es: ['Harina de trigo', 'Miel', 'Mantequilla', 'Azúcar', 'Huevos', 'Especias de jengibre', 'Bicarbonato'],
+      zh: ['中筋面粉', '蜂蜜', '黄油', '细砂糖', '鸡蛋', '姜饼香料粉', '小苏打'],
+      ja: ['薄力粉', 'はちみつ', 'バター', '砂糖', '卵', 'ジンジャースパイス', '重曹'],
+      ko: ['박력분', '꿀', '버터', '설탕', '계란', '진저브레드 스파이스', '베이킹소다']
+    }
+  };
   const PRESETS = {
-    sponge: { mode: 'volume', items: [['Яйца', 'Eggs', 4, 'egg'], ['Сахар', 'Sugar', 120, 'g'], ['Мука пшеничная', 'Plain flour', 120, 'g'], ['Сливочное масло, растопленное', 'Melted butter', 30, 'g']] },
-    creamcheese: { mode: 'surface', items: [['Сливочный сыр', 'Cream cheese', 340, 'g'], ['Сливочное масло', 'Unsalted butter', 100, 'g'], ['Сахарная пудра', 'Powdered sugar', 90, 'g']] },
-    ganache: { mode: 'surface', items: [['Тёмный шоколад', 'Dark chocolate', 300, 'g'], ['Сливки 33%', 'Heavy cream 33%', 150, 'g']] },
-    ginger: { mode: 'volume', items: [['Мука пшеничная', 'Plain flour', 400, 'g'], ['Мёд', 'Honey', 150, 'g'], ['Сливочное масло', 'Butter', 100, 'g'], ['Сахар', 'Sugar', 100, 'g'], ['Яйца', 'Eggs', 1, 'egg'], ['Пряные специи', 'Gingerbread spice', 10, 'g'], ['Сода', 'Baking soda', 5, 'g']] }
+    sponge: { mode: 'volume', amounts: [[4, 'egg'], [120, 'g'], [120, 'g'], [30, 'g']] },
+    creamcheese: { mode: 'surface', amounts: [[340, 'g'], [100, 'g'], [90, 'g']] },
+    ganache: { mode: 'surface', amounts: [[300, 'g'], [150, 'g']] },
+    ginger: { mode: 'volume', amounts: [[400, 'g'], [150, 'g'], [100, 'g'], [100, 'g'], [1, 'egg'], [10, 'g'], [5, 'g']] }
   };
   function presetLines(id, lang) {
-    const p = PRESETS[id];
-    return p ? p.items.map(i => ({ name: lang === 'en' ? i[1] : i[0], amount: i[2], unit: i[3] })) : [];
+    const p = PRESETS[id], nm = PRESET_NAMES[id] && (PRESET_NAMES[id][lang] || PRESET_NAMES[id].en);
+    return (p && nm) ? p.amounts.map((a, idx) => ({ name: nm[idx], amount: a[0], unit: a[1] })) : [];
   }
 
   function cakeDemoText(l) {
-    return l === 'en'
-      ? { center: 'Happy\nBirthday!', top: 'Olivia', bot: '02 · 14 · 2027' }
-      : { center: 'С днём\nрождения!', top: 'Анна', bot: '14 · 02 · 2027' };
+    const map = {
+      en: { center: 'Happy\nBirthday!', top: 'Olivia', bot: '02 · 14 · 2027' },
+      ru: { center: 'С днём\nрождения!', top: 'Анна', bot: '14 · 02 · 2027' },
+      de: { center: 'Alles Gute\nzum Geburtstag!', top: 'Emilia', bot: '14 · 02 · 2027' },
+      es: { center: '¡Feliz\nCumpleaños!', top: 'Sofía', bot: '14 · 02 · 2027' },
+      zh: { center: '生日快乐！', top: '林小雨', bot: '2027 · 02 · 14' },
+      ja: { center: 'お誕生日\nおめでとう！', top: 'さくら', bot: '2027 · 02 · 14' },
+      ko: { center: '생일\n축하해요!', top: '서연', bot: '2027 · 02 · 14' }
+    };
+    return map[l] || map.en;
+  }
+  function weddingDemo(l) {
+    if (l === 'ru') return NAMES.DEMO.wedding;
+    if (NAMES.DEMO.weddingByLang && NAMES.DEMO.weddingByLang[l]) return NAMES.DEMO.weddingByLang[l];
+    return NAMES.DEMO.weddingEn;
+  }
+  function kidsDemo(l) {
+    if (l === 'ru') return NAMES.DEMO.kids;
+    if (NAMES.DEMO.kidsByLang && NAMES.DEMO.kidsByLang[l]) return NAMES.DEMO.kidsByLang[l];
+    return NAMES.DEMO.kidsByLang ? NAMES.DEMO.kidsByLang.en : NAMES.DEMO.kids;
   }
 
   function defaults(lang) {
@@ -115,11 +170,11 @@
 
   /* ---------------- number formatting ---------------- */
   function nf(v, d) {
-    try { return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0 }).format(v); }
+    try { return new Intl.NumberFormat(({ en: 'en-US', ru: 'ru-RU', de: 'de-DE', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' }[lang] || 'en-US'), { maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0 }).format(v); }
     catch (e) { return String(Math.round(v * Math.pow(10, d || 1)) / Math.pow(10, d || 1)); }
   }
-  const mmLabel = () => (lang === 'en' ? 'mm' : 'мм');
-  const cmLabel = () => (lang === 'en' ? 'cm' : 'см');
+  const mmLabel = () => t('u.mm');
+  const cmLabel = () => t('u.cm');
 
   /* ---------------- text measuring (canvas, real local fonts) ---------------- */
   const ctx = $('#measure-canvas').getContext('2d');
@@ -146,30 +201,27 @@
   applyTheme(theme);
   $('#theme-toggle').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; sSet(THEME, theme); applyTheme(theme); });
 
-  $$('[data-lang-btn]').forEach(b => b.addEventListener('click', () => {
-    const prevLang = lang, nextLang = b.getAttribute('data-lang-btn') === 'ru' ? 'ru' : 'en';
-    if (prevLang !== nextLang) {
-      const prevWed = (prevLang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n');
-      const nextWed = (nextLang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n');
-      const prevKids = (prevLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
-      const nextKids = (nextLang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'] : NAMES.DEMO.kids).join('\n');
-      if (state.cookies.text === prevWed) state.cookies.text = nextWed;
-      else if (state.cookies.text === prevKids) state.cookies.text = nextKids;
+  $$('[data-lang-btn]').forEach(b => b.addEventListener('click', (ev) => {
+    if (b.tagName === 'A' && document.documentElement.hasAttribute('data-static-lang')) return;
+    if (b.tagName === 'A') ev.preventDefault();
+    const prevLang = lang, nextLang = b.getAttribute('data-lang-btn') || 'en';
+    if (nextLang === prevLang) return;
+    try {
+      const prevWed = weddingDemo(prevLang).join('\n'), nextWed = weddingDemo(nextLang).join('\n');
+      const prevKids = kidsDemo(prevLang).join('\n'), nextKids = kidsDemo(nextLang).join('\n');
+      if (state.cookies.text === prevWed) { state.cookies.text = nextWed; $('#c-list').value = nextWed; }
+      else if (state.cookies.text === prevKids) { state.cookies.text = nextKids; $('#c-list').value = nextKids; }
       const pCk = cakeDemoText(prevLang), nCk = cakeDemoText(nextLang);
       if (state.cake.center === pCk.center) state.cake.center = nCk.center;
       if (state.cake.top === pCk.top) state.cake.top = nCk.top;
       if (state.cake.bot === pCk.bot) state.cake.bot = nCk.bot;
-      if (state.batch.preset && PRESETS[state.batch.preset]) {
-        const prevIngs = JSON.stringify(presetLines(state.batch.preset, prevLang));
-        if (JSON.stringify(state.batch.ings) === prevIngs) state.batch.ings = presetLines(state.batch.preset, nextLang);
-      }
-    }
+      if (state.batch.preset !== 'custom') state.batch.ings = presetLines(state.batch.preset, nextLang);
+    } catch (e) { /* keep user text */ }
     lang = I18N.set(nextLang);
     try {
       const u = new URL(window.location.href);
       if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u.toString()); }
     } catch (e) { /* file:// on old engines */ }
-    $('#c-list').value = state.cookies.text;
     $('#k-center').value = state.cake.center; $('#k-top').value = state.cake.top; $('#k-bot').value = state.cake.bot;
     fillFontSelects(); buildShapeButtons(); buildCakeShapeButtons(); buildStampButtons(); applyTheme(theme); renderAll(); save();
   }));
@@ -205,7 +257,7 @@
   function fillFontSelects() {
     $$('.font-select').forEach(sel => {
       const cur = sel.value;
-      sel.innerHTML = SITE.FONTS.map(f => `<option value="${f.id}">${SHEETS.esc(f.label[lang])}</option>`).join('');
+      sel.innerHTML = SITE.FONTS.map(f => `<option value="${f.id}">${SHEETS.esc(f.label[lang] || f.label.en)}</option>`).join('');
       if (cur) sel.value = cur;
     });
     $('#c-font').value = state.cookies.font;
@@ -379,7 +431,7 @@
 
     const guardEl = $('#c-guard'), issues = $('#c-issues'), prev = $('#c-preview');
     if (!m.items.length) {
-      const sampleItem = { l1: lang === 'en' ? 'Olivia' : 'Анна', l2: '' };
+      const sampleItem = { l1: cakeDemoText(lang).top, l2: '' };
       const sg = NAMES.guard([sampleItem], { shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, stampFrac: 0, measure: measurer(c.font) });
       const os0 = GEO.outlineSize(c.shape, c.sizeMm), pad0 = 6;
       const W0 = os0.w + pad0 * 2, H0 = os0.h + pad0 * 2;
@@ -449,9 +501,9 @@
     const ta = $('#c-list');
     ta.value = state.cookies.text;
     ta.addEventListener('input', () => { state.cookies.text = ta.value; renderCookies(); save(); });
-    $('#c-demo-wedding').addEventListener('click', () => { ta.value = state.cookies.text = (lang === 'en' ? NAMES.DEMO.weddingEn : NAMES.DEMO.wedding).join('\n'); renderCookies(); save(); });
+    $('#c-demo-wedding').addEventListener('click', () => { ta.value = state.cookies.text = weddingDemo(lang).join('\n'); renderCookies(); save(); });
     $('#c-demo-kids').addEventListener('click', () => {
-      ta.value = state.cookies.text = lang === 'en' ? ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'].join('\n') : NAMES.DEMO.kids.join('\n');
+      ta.value = state.cookies.text = kidsDemo(lang).join('\n');
       renderCookies(); save();
     });
     $('#c-clear').addEventListener('click', () => { ta.value = state.cookies.text = ''; renderCookies(); save(); ta.focus(); });
@@ -923,7 +975,7 @@
     return {
       paper: p.paper, mirror: p.mirror, numbering: p.numbering, lang: lang, idPrefix: idPrefix || 'pv',
       include: { calib: p.calib, cookies: p.cookies, cake: p.cake, lambeth: p.lambeth, mini: p.mini },
-      order: { title: p.order, customer: p.customer, date: new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU'), rev: currentRevSync() },
+      order: { title: p.order, customer: p.customer, date: new Date().toLocaleDateString(({ en: 'en-US', ru: 'ru-RU', de: 'de-DE', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' }[lang] || 'en-US')), rev: currentRevSync() },
       cookies: { items: cookieModel.items, shape: c.shape, sizeMm: c.sizeMm, marginMm: c.marginMm, fontId: c.font, fontMm: cookieModel.guard ? cookieModel.guard.fontMm : 5, lineHeight: NAMES.LINE_HEIGHT, stamp: c.stamp, stampScale: c.stampScale, image: (processedCookieImg && c.img) ? { href: processedCookieImg.href, aspect: processedCookieImg.aspect } : null },
       cake: cakeModel(),
       lambeth: lambethOpts()
@@ -982,21 +1034,30 @@
       btnPdfDirect.addEventListener('click', () => {
         renderPrint();
         if (!lastPages.length) { toast(t('p.nothing'), 'gold'); return; }
-        if (!cookieModel.guard) computeCookies();
+        const fname = 'CakeStencil-1to1-' + state.print.paper.toUpperCase() + '.pdf';
+        if (window.CSPdfDirect && window.CSPdfDirect.generateHighResPdfFromPagesAsync) {
+          window.CSPdfDirect.generateHighResPdfFromPagesAsync(lastPages, state.print.paper).then(bytes => {
+            download(fname, bytes, 'application/pdf');
+          }).catch(() => {
+            const bytes = window.CSPdfDirect.generatePdfBytes({
+              paper: state.print.paper, includeCalib: state.print.calib, includeCookies: state.print.cookies,
+              includeCake: state.print.cake, includeLambeth: state.print.lambeth, order: state.print.order,
+              customer: state.print.customer,
+              cookies: { shape: state.cookies.shape, sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, stamp: state.cookies.stamp, stampScale: state.cookies.stampScale, items: cookieModel.items },
+              cake: Object.assign({}, state.cake), lambeth: Object.assign({}, state.lambeth)
+            });
+            download(fname, bytes, 'application/pdf');
+          });
+          return;
+        }
         const bytes = window.CSPdfDirect.generatePdfBytes({
-          paper: state.print.paper,
-          includeCalib: state.print.calib,
-          includeCookies: state.print.cookies,
-          includeCake: state.print.cake,
-          includeLambeth: state.print.lambeth,
-          numbering: state.print.numbering,
-          order: state.print.order,
+          paper: state.print.paper, includeCalib: state.print.calib, includeCookies: state.print.cookies,
+          includeCake: state.print.cake, includeLambeth: state.print.lambeth, order: state.print.order,
           customer: state.print.customer,
           cookies: { shape: state.cookies.shape, sizeMm: state.cookies.sizeMm, marginMm: state.cookies.marginMm, stamp: state.cookies.stamp, stampScale: state.cookies.stampScale, items: cookieModel.items },
-          cake: state.cake,
-          lambeth: state.lambeth
+          cake: Object.assign({}, state.cake), lambeth: Object.assign({}, state.lambeth)
         });
-        download('CakeStencil-1to1-' + state.print.paper.toUpperCase() + '.pdf', bytes, 'application/pdf');
+        download(fname, bytes, 'application/pdf');
       });
     }
     window.addEventListener('beforeprint', () => { if (!$('#print-root').children.length) preparePrintRoot(); });
@@ -1009,7 +1070,7 @@
   function proofPayload() {
     if (!cookieModel.guard) computeCookies();
     const kind = state.proof.kind, c = state.cookies, k = state.cake;
-    const p = { o: state.print.order || '', m: state.proof.maker || '' };
+    const p = { o: state.print.order || '', m: state.proof.maker || '', l: lang };
     if (kind !== 'cake' && cookieModel.textItems && cookieModel.textItems.length) {
       p.f = c.font; p.s = c.shape; p.z = c.sizeMm; p.fm = cookieModel.guard.fontMm;
       if (c.stamp && c.stamp !== 'none') { p.st = c.stamp; p.ss = c.stampScale; }
@@ -1040,7 +1101,7 @@
     if (!hasProofContent(p)) {
       proofState = { url: '', rev: '', fragment: '' };
       $('#q-url').value = ''; $('#q-rev').textContent = '——————'; $('#q-len').textContent = t('q.none');
-      status.hidden = true; $('#q-open').setAttribute('href', './proof/index.html');
+      status.hidden = true; $('#q-open').setAttribute('href', SITE.BASE_URL + '/proof/');
       return;
     }
     const [frag, rev] = await Promise.all([PROOF.encode(p), PROOF.revisionCode(p)]);

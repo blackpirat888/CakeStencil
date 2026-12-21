@@ -283,7 +283,7 @@
         rows.push([t('sum.paper'), (GEO.PAPER[doc.paper] || GEO.PAPER.a4).label + (doc.mirror ? ' · ' + t('sum.mirror') : '')]);
         if (inc.cookies && items.length) {
           rows.push([t('sum.cookies'), items.length + ' × ' + t('shape.' + ck.shape) + ' ' + f(ck.sizeMm) + ' mm']);
-          rows.push([t('sum.font'), SITE.font(ck.fontId).label[doc.lang || 'ru'] + ' · ' + (Math.round(ck.fontMm * 10) / 10) + ' mm']);
+          rows.push([t('sum.font'), (SITE.font(ck.fontId).label[doc.lang || 'en'] || SITE.font(ck.fontId).label.en) + ' · ' + (Math.round(ck.fontMm * 10) / 10) + ' mm']);
         }
         if (inc.cake && cake) rows.push([t('sum.cake'), 'Ø ' + f(cake.diameterMm / 10) + ' cm' + (cakeLayout ? ' · ' + cakeLayout.sheets + ' ' + t('sum.sheets') : '')]);
         if (strip) rows.push([t('sum.lambeth'), 'π·D = ' + f(Math.round(strip.length * 10) / 10) + ' mm · ' + strip.waves + ' × ' + f(Math.round(strip.swagWidth * 10) / 10) + ' mm']);

@@ -188,6 +188,7 @@
     if (!hash || hash.length < 5) { show('#proof-empty'); return; }
     show('#proof-loading');
     PROOF.decode(hash).then(function (p) {
+      if (p && p.l && !(window.location.search && window.location.search.indexOf('lang=') >= 0)) { I18N.set(p.l, false); }
       return PROOF.revisionCode(p).then(function (rev) {
         var saved = null;
         try { saved = JSON.parse(sGet('cakestencil.proof.' + rev) || 'null'); } catch (e) { saved = null; }

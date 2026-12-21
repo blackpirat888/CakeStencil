@@ -104,6 +104,7 @@
       var ch = text[i];
       if (' .,:;!|\'’'.indexOf(ch) >= 0) w += 0.28;
       else if ('iIlj1fіїtr'.indexOf(ch) >= 0) w += 0.32;
+      else if (ch.charCodeAt(0) >= 0x2E80) w += 1.0;
       else if ('mwMWшщжмюЖШЩМЮ'.indexOf(ch) >= 0) w += 0.86;
       else if (ch === ch.toUpperCase() && ch !== ch.toLowerCase()) w += 0.68;
       else w += 0.56;
@@ -118,7 +119,22 @@
     kids: ['1. Миша', '2. Соня', '3. Тёма', '4) Лиза', '5) Ваня', '• Алиса', '• Матвей', '- Варвара', '- Егор', 'Маша | 7 лет'],
     weddingEn: ['Olivia', 'Liam', 'Emma', 'Noah', 'Charlotte', 'Oliver', 'Amelia', 'Elijah', 'Sophia', 'James',
       'Isabella', 'Benjamin', 'Mia', 'Lucas', 'Evelyn', 'Alexander', 'Harper', 'Sebastian', 'Penelope', 'Theodore',
-      'Anna-Victoria', 'Leo', 'Ava', 'Henry', 'Grace']
+      'Anna-Victoria', 'Leo', 'Ava', 'Henry', 'Grace'],
+    weddingByLang: {
+      de: ['Emilia', 'Noah', 'Mia', 'Matteo', 'Sophia', 'Leon', 'Hannah', 'Paul', 'Emma', 'Elias', 'Lina', 'Luca', 'Clara', 'Felix', 'Marie', 'Jonas'],
+      es: ['Sofía', 'Mateo', 'Valentina', 'Santiago', 'Isabella', 'Sebastián', 'Camila', 'Leonardo', 'Lucía', 'Diego', 'Elena', ' Alejandro', 'Martina', 'Daniel'],
+      zh: ['林小雨', '陈宇轩', '苏婉清', '周子墨', '陆星辰', '沈知夏', '顾言希', '许清欢', '江屿森', '温以宁', '宋嘉禾', '叶知秋'],
+      ja: ['佐藤さくら', '高橋蓮', '鈴木陽菜', '田中湊', '伊藤結衣', '渡辺蒼', '山本凛', '中村朝陽', '小林美咲', '加藤樹'],
+      ko: ['김서연', '이도윤', '박지우', '최하준', '정서윤', '강시우', '조하은', '윤주원', '장민서', '임지호']
+    },
+    kidsByLang: {
+      en: ['1. Mia', '2. Leo', '3. Ava', '4) Jack', '5) Ella', '• Max', '• Ruby', '- Theo', '- Isla', 'Emma | 7 years'],
+      de: ['1. Mia', '2. Leon', '3. Emma', '4) Ben', '5) Lina', '• Finn', '• Ella', '- Noah', '- Ida', 'Emilia | 7 Jahre'],
+      es: ['1. Leo', '2. Mía', '3. Hugo', '4) Emma', '5) Lucas', '• Zoe', '• Gael', '- Sara', '- Nico', 'Sofía | 7 años'],
+      zh: ['1. 乐乐', '2. 朵朵', '3. 轩轩', '4) 糖糖', '5) 果果', '• 佑佑', '• 诺诺', '- 沐沐', '- 安安', '小雨 | 7 岁'],
+      ja: ['1. はると', '2. ひまり', '3. みなと', '4) つむぎ', '5) あおい', '• りん', '• そら', '- ゆい', '- れん', 'さくら | 7さい'],
+      ko: ['1. 서연', '2. 도윤', '3. 하은', '4) 시우', '5) 지우', '• 하준', '• 민서', '- 서준', '- 유나', '지아 | 7살']
+    }
   };
 
   return {

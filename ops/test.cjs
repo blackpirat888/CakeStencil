@@ -378,7 +378,7 @@ test('audit · JSON-LD is valid (WebApplication, FAQPage), canonical URLs use BA
     });
     const canon = s.match(/<link rel="canonical" href="([^"]+)"/);
     assert.ok(canon && canon[1].startsWith(CFG.BASE_URL + '/'), 'canonical in ' + f);
-    assert.match(s, /<html lang="(ru|en)"/); assert.match(s, /<meta name="viewport"/); assert.match(s, /<title>[^<]{10,}<\/title>/);
+    assert.match(s, /<html lang="(en|ru|de|es|zh-Hans|ja|ko)"/); assert.match(s, /<meta name="viewport"/); assert.match(s, /<title>[^<]{10,}<\/title>/);
   });
   assert.ok(types['index.html'].includes('WebApplication'));
   assert.ok(types['pan-batch-guide/index.html'].includes('FAQPage'));
@@ -456,8 +456,8 @@ test('audit · 4–5 local SIL OFL fonts with Cyrillic + Latin, licences include
 });
 
 test('audit · RU/EN dictionaries match and every data-i18n key exists', () => {
-  const ru = Object.keys(I18N.D.ru).sort(), en = Object.keys(I18N.D.en).sort();
-  assert.deepEqual(ru, en);
+  const en = Object.keys(I18N.D.en).sort();
+  ['ru', 'de', 'es', 'zh', 'ja', 'ko'].forEach(lc => assert.deepEqual(Object.keys(I18N.D[lc]).sort(), en, 'key parity ' + lc));
   HTML.forEach(f => {
     const s = read(f);
     for (const m of s.matchAll(/data-i18n="([^"]+)"/g)) assert.ok(I18N.D.ru[m[1]], f + ': missing key ' + m[1]);
@@ -547,9 +547,11 @@ test('hybrid · EN-first global priority: <html lang="en">, EN|RU toggle, en_US 
   assert.equal(I18N.detect(), 'en', 'Fallback without navigator.language must be English');
   HTML.forEach(f => {
     const s = read(f);
-    assert.match(s, /^<!DOCTYPE html>\s*<html lang="en"/, f + ' starts with <html lang="en">');
-    const enPos = s.indexOf('data-lang-btn="en"'), ruPos = s.indexOf('data-lang-btn="ru"');
-    assert.ok(enPos > 0 && ruPos > enPos, f + ' places EN button before RU button');
+    const mLoc = f.match(/^(ru|de|es|zh|ja|ko)\/index\.html$/);
+    const expLang = mLoc ? ({ zh: 'zh-Hans' }[mLoc[1]] || mLoc[1]) : 'en';
+    assert.match(s, new RegExp('^<!DOCTYPE html>\\s*<html lang="' + expLang + '"'), f + ' starts with <html lang="' + expLang + '">');
+    const enPos = s.indexOf('data-lang-btn="en"'), ruPos = s.indexOf('data-lang-btn="ru"'), koPos = s.indexOf('data-lang-btn="ko"');
+    assert.ok(enPos > 0 && ruPos > enPos && koPos > ruPos, f + ' places 7 language buttons in EN..KO order');
   });
   assert.ok(!/[А-Яа-яЁё]/.test(read('index.html')), 'index.html static SSR contains zero Cyrillic');
   assert.ok(!/[А-Яа-яЁё]/.test(read('proof/index.html')), 'proof/index.html static SSR contains zero Cyrillic');

@@ -124,6 +124,7 @@
     var isFile = /^file:/i.test(base);
     base = base.replace(/index\.html?$/i, '');
     if (!/\/$/.test(base)) base = base.replace(/[^/]*$/, '');
+    base = base.replace(/\/(ru|de|es|zh|ja|ko)\/$/, '/');
     return base + (isFile ? 'proof/index.html' : 'proof/') + '#' + fragment;
   }
 

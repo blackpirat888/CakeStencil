@@ -1,143 +1,119 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/ru/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/de/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/es/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/zh/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/ja/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/ko/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/ru/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/de/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/es/" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/zh/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/ja/" />
+    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/ko/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/" />
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/pan-batch-guide/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=ru"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/pan-batch-guide/"/>
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/get/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/get/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/get/?lang=ru"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/get/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/get/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/get/?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/get/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/get/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/get/"/>
   </url>
   <url>
     <loc>https://blackpirat888.github.io/CakeStencil/legal/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=ru"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=zh"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=ja"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://blackpirat888.github.io/CakeStencil/legal/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://blackpirat888.github.io/CakeStencil/legal/"/>
   </url>
 </urlset>

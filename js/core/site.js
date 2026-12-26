@@ -19,7 +19,7 @@
       name: 'Cake & Cookie Stencil Pro',
       id: 'app.colibrilabs.cakestencil',
       googlePlay: 'https://play.google.com/store/apps/details?id=app.colibrilabs.cakestencil',
-      appStore: ''
+      appStore: 'https://apps.apple.com/app/cake-cookie-stencil-pro/id6849786236'
     },
     FONTS: [
       { id: 'script', family: 'CS Caveat', stack: "'CS Caveat', 'Caveat', Georgia, cursive" + CJK_FALLBACK, weight: 700, style: 'normal',
